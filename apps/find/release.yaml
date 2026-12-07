@@ -30,7 +30,7 @@ spec:
     - kustomize:
         images:
           - name: lasuite/find
-            digest: sha256:c3d24b220c7eb306c46ed504d367f6cdda8d2e4cc2170bdfd78401f49dffd066
+            digest: sha256:27d64685e82bf9a89327ac9da088b230ec669b823ad3f281302f28c33755bc1c
   valuesFrom: [{kind: ConfigMap, name: find-sizes, valuesKey: "${SIZE}"}]
   values:
     image:
