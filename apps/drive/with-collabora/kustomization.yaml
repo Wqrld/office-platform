@@ -1,0 +1,27 @@
+# Drive, with Collabora as its editor (charts/control-plane/apps.yaml, `requiresOne`;
+# docs/adr/0120). Each name in WOPI_CLIENTS is read back as WOPI_<NAME>_DISCOVERY_URL:
+# fetched in-cluster, the URLs inside are Collabora's public ones (README.md).
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target: {kind: HelmRelease, name: drive}
+    patch: |
+      - op: add
+        path: /spec/dependsOn/-
+        value: {name: collabora, namespace: office-collabora}
+      - op: add
+        path: /spec/values/backend/envVars/WOPI_CLIENTS
+        value: collabora
+      - op: add
+        path: /spec/values/backend/envVars/WOPI_COLLABORA_DISCOVERY_URL
+        value: http://collabora-online.office-collabora.svc.cluster.local:9980/hosting/discovery
+      # Document thumbnails, the fork's feature (README.md, The fork).
+      - op: add
+        path: /spec/values/backend/envVars/WOPI_COLLABORA_OPTIONS
+        value: '{"ThumbnailServiceUrl": "http://collabora-online.office-collabora.svc.cluster.local:9980/cool/convert-to"}'
+
+  - target: {kind: HelmRelease, name: drive-platform}
+    patch: |
+      - op: add
+        path: /spec/values/networkPolicy/egress/-
+        value: {app: collabora, port: 9980}    # discovery and thumbnails, server to server

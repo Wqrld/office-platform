@@ -1,0 +1,460 @@
+---
+# Source: control-plane/templates/cluster-vars.yaml
+# The scalars the layers substitute (`postBuild.substituteFrom`), derived from the typed
+# values above rather than written by hand: one input, one artifact, nothing twice.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-vars
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+data:
+  BASE_DOMAIN: "example.org"
+  # Each app's HelmReleases pick their sizing from `<app>-sizes` by this key
+  # (apps/README.md, Sizing); a size the ConfigMap lacks is a HelmRelease that says so.
+  SIZE: "medium"
+  STORAGE_CLASS: "longhorn"
+  GATEWAY_IP: "192.0.2.10"
+  GATEWAY_CLASS: "eg"
+  LB_ANNOTATIONS: "{\"metallb.universe.tf/loadBalancerIPs\":\"192.0.2.10\"}"
+  TLS_ISSUER: "letsencrypt-gateway"
+  ACME_EMAIL: "ops@example.org"
+  S3_MODE: "garage"
+  TLS_HOSTS: "[\"id.example.org\",\"s3.example.org\",\"calendars.example.org\",\"docs.example.org\",\"drive.example.org\",\"find.example.org\",\"livekit.example.org\",\"meet.example.org\",\"onlyoffice.example.org\",\"projects.example.org\"]"
+  MONITORING_MODE: "platform"
+  ALERT_EMAIL: ""
+  PROBE_TARGETS: "[\"https://id.example.org/\",\"https://s3.example.org/\",\"https://calendars.example.org/\",\"https://docs.example.org/\",\"https://drive.example.org/\",\"https://find.example.org/\",\"https://livekit.example.org/\",\"https://meet.example.org/\",\"https://onlyoffice.example.org/\",\"https://projects.example.org/\"]"
+  GATEWAY_CERTS: "[{\"kind\":\"Secret\",\"name\":\"office-tls\"}]"
+  SERVICES_JSON: "{\"services\":[{\"logo\":\"https://calendars.example.org/favicon.png\",\"maturity\":\"beta\",\"name\":\"Calendars\",\"url\":\"https://calendars.example.org\"},{\"logo\":\"https://docs.example.org/assets/icon-docs.svg\",\"maturity\":\"stable\",\"name\":\"Docs\",\"url\":\"https://docs.example.org\"},{\"logo\":\"https://drive.example.org/assets/logo-icon_beta.svg\",\"maturity\":\"stable\",\"name\":\"Drive\",\"url\":\"https://drive.example.org\"},{\"logo\":\"https://meet.example.org/favicon-32x32.png\",\"maturity\":\"beta\",\"name\":\"Meet\",\"url\":\"https://meet.example.org\"},{\"logo\":\"https://projects.example.org/oss/light/logomark.svg\",\"maturity\":\"beta\",\"name\":\"Projects\",\"url\":\"https://projects.example.org\"},{\"maturity\":\"stable\",\"name\":\"Account\",\"url\":\"https://id.example.org/realms/office/account\"}]}"
+  TENANTS_JSON: "{\"calendars\":{\"acl\":{\"broker\":\"+keys\"},\"cache\":[\"cache\",\"broker\"],\"oidc\":{\"description\":\"Calendars — agenda's delen en vergaderingen plannen\"},\"postgres\":{}},\"collabora\":{},\"docs\":{\"acl\":{\"cache\":\"+info +keys\"},\"bucket\":true,\"cache\":[\"cache\",\"broker\"],\"oidc\":{\"accessTokenLifespan\":1200,\"audiences\":[\"find\"],\"description\":\"Docs — samen werken aan documenten\"},\"postgres\":{\"databases\":[\"yhub\"],\"extensions\":[\"pg_trgm\",\"unaccent\"]}},\"drive\":{\"bucket\":true,\"cache\":[\"cache\",\"broker\"],\"oidc\":{\"description\":\"Drive — bestanden delen en samen bewerken\"},\"postgres\":{\"extensions\":[\"ltree\",\"pg_trgm\",\"unaccent\"]}},\"find\":{\"cache\":[\"cache\"],\"oidc\":{\"description\":\"Find — zoeken over alle applicaties\",\"shape\":\"resource-server\"},\"postgres\":{},\"search\":[\"find-*\"]},\"livekit\":{\"cache\":[\"broker\"]},\"meet\":{\"bucket\":true,\"cache\":[\"cache\",\"broker\"],\"oidc\":{\"description\":\"Meet — videovergaderen\"},\"postgres\":{\"extensions\":[\"pg_trgm\"]}},\"messages\":{\"bucket\":true,\"cache\":[\"cache\",\"broker\"],\"oidc\":{\"description\":\"Messages — gedeelde mailboxen\"},\"postgres\":{\"extensions\":[\"unaccent\"]},\"search\":[\"messages\"]},\"onlyoffice\":{},\"projects\":{\"acl\":{\"cache\":\"+info\"},\"bucket\":true,\"cache\":[\"cache\"],\"oidc\":{\"description\":\"Projects — borden, lijsten en kaarten voor projectbeheer\",\"redirect\":\"/oidc-callback\",\"shape\":\"login\"},\"postgres\":{}}}"
+---
+# Source: control-plane/templates/config.yaml
+# The platform source: this repository at the tag of this chart's version. Every
+# Kustomization this chart emits reads infra/, platform/ and apps/ from it, and the platform
+# charts are built from its charts/ (sources.yaml). One tag, so the organisation's chart pin
+# IS the platform version: there is no second pointer to keep in step (docs/adr/0114).
+# Rendered here rather than shared with the GitRepository the organisation's cluster.yaml
+# installs this chart from, so the config moves only once these templates have: a new
+# layer never reaches the cluster before the cluster-vars it reads.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: office-config
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 5m
+  url: https://github.com/Wqrld/office-platform
+  ref: {tag: "v<version>"}
+---
+# Source: control-plane/templates/sources.yaml
+# Our own charts, built from the platform source at this chart's version (config.yaml), so a
+# control plane can only ever pair with the platform charts it was released with.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmChart
+metadata:
+  name: platform-deps
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 30m
+  chart: ./charts/platform-deps
+  sourceRef: {kind: GitRepository, name: office-config}
+---
+# Source: control-plane/templates/sources.yaml
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmChart
+metadata:
+  name: platform-app
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 30m
+  chart: ./charts/platform-app
+  sourceRef: {kind: GitRepository, name: office-config}
+---
+# Source: control-plane/templates/sources.yaml
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmChart
+metadata:
+  name: platform-tenants
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 30m
+  chart: ./charts/platform-tenants
+  sourceRef: {kind: GitRepository, name: office-config}
+---
+# Source: control-plane/templates/sources.yaml
+# Chart sources the layers before the apps read, and the chart repositories. An app's own
+# git source is in apps/<app>/source.yaml, applied with its release: from here the control
+# plane moved every app's chart at once, before its layer applied the values that go with it,
+# so each bumped app upgraded twice and ran a new chart with old images in between. Upstream
+# pins are literal: updatecli rewrites them (updatecli/README.md). La Suite publishes no Helm
+# repository, so its charts come from pinned git tags — see docs/adr/0104.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: cloudnative-pg
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 1h
+  url: https://cloudnative-pg.github.io/charts
+---
+# Source: control-plane/templates/sources.yaml
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: external-secrets
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 1h
+  url: https://charts.external-secrets.io
+---
+# Source: control-plane/templates/sources.yaml
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: valkey
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 1h
+  url: https://valkey.io/valkey-helm/
+---
+# Source: control-plane/templates/sources.yaml
+# kube-prometheus-stack (under monitoring.mode: platform) and the blackbox exporter.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: prometheus-community
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 1h
+  url: https://prometheus-community.github.io/helm-charts
+---
+# Source: control-plane/templates/sources.yaml
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: opensearch
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 1h
+  url: https://opensearch-project.github.io/helm-charts
+---
+# Source: control-plane/templates/sources.yaml
+# Collabora is the exception to adr/0104: it is not a La Suite application and it DOES
+# publish a chart repository, so it is an ordinary pinned HelmRelease.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: collabora
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 1h
+  url: https://collaboraonline.github.io/online
+---
+# Source: control-plane/templates/sources.yaml
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: garage-operator
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 24h
+  type: oci
+  url: oci://ghcr.io/rajsinghtech/charts
+---
+# Source: control-plane/templates/apps.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-calendars
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./apps/calendars
+  dependsOn:
+    - {name: objectstore}
+  postBuild:
+    substitute: {"APP":"calendars"}
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
+---
+# Source: control-plane/templates/apps.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-docs
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./apps/docs
+  dependsOn:
+    - {name: objectstore}
+  postBuild:
+    substitute: {"APP":"docs"}
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
+---
+# Source: control-plane/templates/apps.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-drive
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./apps/drive
+  components: ["with-onlyoffice"]
+  dependsOn:
+    - {name: objectstore}
+    - {name: app-onlyoffice}
+  postBuild:
+    substitute: {"APP":"drive"}
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
+---
+# Source: control-plane/templates/apps.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-find
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./apps/find
+  dependsOn:
+    - {name: objectstore}
+  postBuild:
+    substitute: {"APP":"find"}
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
+---
+# Source: control-plane/templates/apps.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-livekit
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./apps/livekit
+  dependsOn:
+    - {name: objectstore}
+  postBuild:
+    substitute: {"APP":"livekit"}
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
+---
+# Source: control-plane/templates/apps.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-meet
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./apps/meet
+  dependsOn:
+    - {name: objectstore}
+  postBuild:
+    substitute: {"APP":"meet"}
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
+---
+# Source: control-plane/templates/apps.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-onlyoffice
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./apps/onlyoffice
+  dependsOn:
+    - {name: objectstore}
+  postBuild:
+    substitute: {"APP":"onlyoffice"}
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
+---
+# Source: control-plane/templates/apps.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: app-projects
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./apps/projects
+  dependsOn:
+    - {name: objectstore}
+  postBuild:
+    substitute: {"APP":"projects"}
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
+---
+# Source: control-plane/templates/layers.yaml
+# The layers, in reconcile order. Each waits for the previous one to be healthy.
+#
+# cluster-*   what the cluster lacks and the platform was asked to install — Envoy Gateway,
+#             MetalLB — as `cluster.*.install` chooses (adr/0112). Two Kustomizations each:
+#             the chart, then its configuration (GatewayClass, IPAddressPool), because a
+#             CR cannot be applied before the chart that brings its CRD. Not emitted when
+#             the cluster brings its own.
+# infra       operators — CNPG, External Secrets, the Garage operator, and cert-manager
+#             when asked. Not sized by profile: one cert-manager is one cert-manager
+#             whether it serves 5 people or 5,000, and an operator that is too small fails
+#             as "nothing reconciles".
+# platform    the shared stateful layer — gateway, postgres, cache, search, identity, and
+#             the datastores and credentials of EVERY application, enabled or not, which
+#             is what lets a disabled app come back with its data.
+# objectstore Garage, only when the platform runs the object store itself.
+#
+# Monitoring is a leaf (adr/0119): nothing depends on either of its layers, so a stack that
+# will not start blocks no release.
+# cluster-monitoring  kube-prometheus-stack, under `monitoring.mode: platform`.
+# monitoring  the rules, the probes and the blackbox exporter, under platform or external;
+#             with the alert routing under platform, the namespace under external.
+#
+# There is deliberately no `crds` layer yet. Every CRD relied on is either pre-existing in
+# the cluster or installed by an operator chart on first install; the layer arrives the
+# first time a CRD upgrade needs managing separately.
+
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./infra
+  postBuild:
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
+---
+# Source: control-plane/templates/layers.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: platform
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./platform
+  components: ["./overlays/size-medium","./overlays/smtp-placeholder"]
+  dependsOn:
+    - {name: infra}
+  postBuild:
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
+---
+# Source: control-plane/templates/layers.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: objectstore
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./platform/objectstore
+  components: ["../overlays/size-medium"]
+  dependsOn:
+    - {name: platform}
+  postBuild:
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
+---
+# Source: control-plane/templates/layers.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cluster-monitoring
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./cluster/monitoring
+  postBuild:
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
+---
+# Source: control-plane/templates/layers.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: monitoring
+  namespace: flux-system
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  interval: 30m
+  retryInterval: 2m
+  timeout: 10m
+  prune: true
+  wait: true
+  sourceRef: {kind: GitRepository, name: office-config}
+  path: ./monitoring
+  components: ["./longhorn","./alerting"]
+  dependsOn:
+    - {name: cluster-monitoring}
+  postBuild:
+    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]

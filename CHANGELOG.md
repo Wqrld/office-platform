@@ -5,6 +5,19 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Drive's editor is a choice: Collabora, as before, or OnlyOffice (`apps: {collabora: false,
+  onlyoffice: true}`; `docs/adr/0120`). OnlyOffice is the free Community image, capped at 20
+  simultaneous connections. The control plane refuses Drive with no editor or with both. A
+  new app-table field, `requiresOne`, does that check. Drive's Collabora settings moved to
+  `apps/drive/with-collabora/`, so what Drive applies on an existing cluster does not change.
+  Nothing to set.
+- Calendars and Messages, when both are on, are wired together: mailbox calendars, whose
+  invitations go out from the mailbox through Messages' API instead of the relay. A new
+  app-table field, `with:`, adds a component to an app only while its partner runs, so
+  clusters without Messages render as before. Messages' migrate Job upserts the global
+  `api_key` channel (`mailboxes:read`, `messages:send`); its key is drawn once in the new
+  `messages-service-tokens`. Nothing to set.
+
 ## 2.5.11 — 2026-11-27
 
 - Drive from the fork at `v1.1.1-office.7`: review fixes for the thumbnails and grid view.

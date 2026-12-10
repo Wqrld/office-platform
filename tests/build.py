@@ -19,10 +19,10 @@ import tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import render  # noqa: E402
 
-# Apps no user opens by hand, so no switcher entry: Collabora is an iframe inside Drive, Find
-# an API Docs calls, LiveKit media. Every other app is in the switcher, or it is unreachable
-# from the others.
-NO_SWITCHER = {"collabora", "find", "livekit"}
+# Apps no user opens by hand, so no switcher entry: Collabora and OnlyOffice are an iframe
+# inside Drive, Find an API Docs calls, LiveKit media. Every other app is in the switcher, or
+# it is unreachable from the others.
+NO_SWITCHER = {"collabora", "onlyoffice", "find", "livekit"}
 # Chart sources moved by hand on purpose: updatecli/updatecli.d/livekit.yaml says why.
 HAND_PINNED = {"livekit-helm"}
 

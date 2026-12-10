@@ -34,6 +34,19 @@ who can reach the hostname.
 **root** by `calendars/urls.py`, not under `/api`, and it is the first thing every CalDAV
 client probes. Without it, Thunderbird and iOS find nothing and report no useful error.
 
+### Messages
+
+With Messages on too, `with-messages/` (the app table's `with`) turns on
+`FEATURE_MESSAGES_INTEGRATION`: a user's Messages mailboxes get calendars of their own, and
+an invitation from one is sent through Messages' API from that mailbox, DKIM-signed for its
+domain. A standalone calendar's invitations still go through the relay. Calendars calls
+`https://messages.${BASE_DOMAIN}/api/v1.0/…` (`provisioning/mailboxes/`, `submit/`) with
+`X-API-Key` and `X-Channel-Id` from `calendars-messages`, which `calendars-deps` reads out of
+`messages-service-tokens` in office-data; the channel itself is Messages' side
+(`apps/messages/README.md`, Calendars). Public url, so the egress is the `external: 443`
+already there. Every call is at runtime (a page load, a send, `sync_mailbox_acls`), so
+Calendars does not wait for Messages.
+
 ## Pins and forks
 
 ### Where the chart comes from

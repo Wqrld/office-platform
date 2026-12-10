@@ -6,7 +6,7 @@
 {{/*
 The apps this cluster runs, sorted by name: every app switched on — by the values, or by
 its `default` in the table when the values do not name it — plus every internal app
-something switched on requires. Refuses a name the table does not have or an internal app
+something switched on requires. Of an app's `requiresOne`, exactly one must be on. Refuses a name the table does not have or an internal app
 (the schema only knows the values are booleans), and a selection whose dependencies are
 off, by name, so the failure is a message on the HelmRelease and not a Job that retries
 against a Service that does not exist.
@@ -27,6 +27,12 @@ against a Service that does not exist.
     {{- range $app.requires }}
       {{- if (index $table .).internal }}{{ $on = append $on . }}
       {{- else if not (has . $on) }}{{ fail (printf "apps.%s needs apps.%s, which is off" $name .) }}{{ end }}
+    {{- end }}
+    {{- with $app.requiresOne }}
+      {{- $n := 0 }}{{ range . }}{{ if has . $on }}{{ $n = add1 $n }}{{ end }}{{ end }}
+      {{- $names := printf "apps.%s" (join ", apps." .) }}
+      {{- if eq $n 0 }}{{ fail (printf "apps.%s needs one of %s, and all are off" $name $names) }}
+      {{- else if gt $n 1 }}{{ fail (printf "apps.%s takes one of %s: turn the others off" $name $names) }}{{ end }}
     {{- end }}
   {{- end }}
 {{- end }}

@@ -1,0 +1,67 @@
+# Messages, with Calendars on too (charts/control-plane/apps.yaml, `with`): the global
+# api_key channel Calendars calls with — mailboxes:read to find a user's mailboxes,
+# messages:send to send an invitation from one. README.md, Calendars.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  # The key both ends read, and the channel's id. The id is not a secret (it is the
+  # X-Channel-Id header), but it must be the one apps/calendars/with-messages/ sends.
+  - target: {kind: HelmRelease, name: messages-deps}
+    patch: |
+      - op: add
+        path: /spec/values/shared
+        value:
+          messages-calendars:
+            CALENDARS_CHANNEL_API_KEY: {from: messages-service-tokens, key: calendars}
+            CALENDARS_CHANNEL_ID: 487c89df-26f0-5d06-9a23-db4c1c2b85a8
+
+  # The channel is upserted after `migrate`, in the same Job: it needs the Channel table,
+  # and nothing else runs on every upgrade. Idempotent; it keeps an admin's pause
+  # (`is_active`) and any other setting, and puts back the scopes and the key's hash.
+  # The Job alone gets the key (the backend never needs it): a postRenderers patch, not
+  # `backend.envFrom`, which reaches every backend workload.
+  - target: {kind: HelmRelease, name: messages}
+    patch: |
+      - op: add
+        path: /spec/postRenderers/0/kustomize/patches/-
+        value:
+          target: {kind: Job, name: messages-backend-migrate}
+          patch: |
+            - op: add
+              path: /spec/template/spec/containers/0/envFrom/-
+              value: {secretRef: {name: messages-calendars}}
+      - op: add
+        path: /spec/values/backend/migrate
+        value:
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+              # The chart's own wait and migrate, then the channel.
+              attempt=0
+              until output=$(python manage.py check --database default 2>&1)
+              do
+                attempt=$((attempt + 1))
+                echo "Database check failed (attempt $attempt), retrying in 2s:"
+                echo "$output"
+                sleep 2
+              done
+              echo "Database is ready"
+              python manage.py migrate --no-input
+              python manage.py shell <<'PY'
+              import hashlib, os, uuid
+              from core.models import Channel
+              key = os.environ["CALENDARS_CHANNEL_API_KEY"]
+              channel, created = Channel.objects.get_or_create(
+                  id=uuid.UUID(os.environ["CALENDARS_CHANNEL_ID"]),
+                  defaults={"name": "Calendars", "type": "api_key", "scope_level": "global"},
+              )
+              channel.name, channel.type, channel.scope_level = "Calendars", "api_key", "global"
+              channel.settings = {**(channel.settings or {}),
+                                  "scopes": ["mailboxes:read", "messages:send"]}
+              channel.encrypted_settings = {**(channel.encrypted_settings or {}),
+                                            "api_key_hashes": [hashlib.sha256(key.encode()).hexdigest()]}
+              channel.save()
+              print("Calendars channel", "created" if created else "updated")
+              PY

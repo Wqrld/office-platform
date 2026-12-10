@@ -48,7 +48,8 @@ spec:
     apps:
       docs: true
       drive: true
-      collabora: true                  # Drive needs it
+      collabora: true                  # Drive's editor: this one or onlyoffice, not both
+      onlyoffice: false                # 20 simultaneous connections (apps/onlyoffice/README.md)
       find: true                       # Docs needs it
       calendars: true
       projects: true

@@ -56,6 +56,13 @@ cases:
       Every app including the ones off by default (Messages), at `large`: the one cluster
       that builds every directory under apps/ and every size's PDBs for them.
 
+  - name: cluster-onlyoffice
+    chart: control-plane
+    release: platform
+    namespace: flux-system
+    description: >-
+      Drive with OnlyOffice instead of Collabora: the editor cluster-full cannot also hold.
+
   - name: cluster-external
     chart: control-plane
     release: platform

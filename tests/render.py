@@ -43,6 +43,9 @@ DEFAULT = CASES / "cluster-default.yaml"
 # cluster-default with every app on, off-by-default ones included — what the per-app checks
 # render, and where the pins are read from, so an app off by default is never silently absent.
 FULL = CASES / "cluster-full.yaml"
+# The apps cluster-full cannot run beside its own choices — one of a `requiresOne` — on, and
+# Drive wired to them: `apps()` renders an app FULL leaves off from here.
+ALT = CASES / "cluster-onlyoffice.yaml"
 SIZES = ("small", "medium", "large")
 # Every application directory. The control-plane chart carries the same list with each
 # app's dependencies and hosts; tests/build.py asserts the two agree.
@@ -293,8 +296,12 @@ def cluster(values: pathlib.Path, extra: tuple[str, ...] = ()) -> dict[str, list
 
 
 def apps(size: str, names: list[str] = APPS, values: pathlib.Path = FULL) -> list[dict]:
-    """Every named application at one size, built the way the control plane says."""
+    """Every named application at one size, built the way the control plane says. With the
+    default values, an app FULL leaves off comes from ALT."""
     layers = cluster(values, ("--set", f"size={size}"))
+    if values == FULL and any(f"app-{a}" not in layers for a in names):
+        alt = cluster(ALT, ("--set", f"size={size}"))
+        layers = {k: layers.get(k) or alt.get(k, []) for k in layers.keys() | alt.keys()}
     return [d for a in names for d in layers.get(f"app-{a}", [])]
 
 

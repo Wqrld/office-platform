@@ -5,15 +5,22 @@ One Kustomization per enabled application, each its own directory under apps/. T
 reaches it as `SIZE` in cluster-vars: each HelmRelease reads its numbers from the app's
 `<app>-sizes` ConfigMap by that key. `APP` names the namespace (apps/namespace.yaml).
 An app that is off is not emitted: its Kustomization is deleted, and that prunes its namespace.
+`with:` adds a component per partner that is also on (apps.yaml, the field reference).
 */}}
-{{- range $name := include "platform.enabledApps" . | fromYamlArray }}
+{{- $enabled := include "platform.enabledApps" . | fromYamlArray }}
+{{- range $name := $enabled }}
 {{- $deps := list $base }}
+{{- $components := list }}
+{{- range (index $table $name).with }}
+{{- if not (hasKey $table .) }}{{ fail (printf "%s is wired with %s, which is not an application" $name .) }}{{ end }}
+{{- if has . $enabled }}{{ $components = append $components (printf "with-%s" .) }}{{ end }}
+{{- end }}
 {{- range (index $table $name).startsAfter }}
-{{- if not (has . (index $table $name).requires) }}{{ fail (printf "%s starts after %s, which it does not require: it may never run" $name .) }}{{ end }}
-{{- $deps = append $deps (printf "app-%s" .) }}
+{{- if not (or (has . (index $table $name).requires) (has . (index $table $name).requiresOne)) }}{{ fail (printf "%s starts after %s, which it does not require: it may never run" $name .) }}{{ end }}
+{{- if has . $enabled }}{{ $deps = append $deps (printf "app-%s" .) }}{{ end }}
 {{- end }}
 ---
 {{ include "platform.kustomization" (dict "root" $ "name" (printf "app-%s" $name)
-     "path" (printf "./apps/%s" $name) "dependsOn" $deps
+     "path" (printf "./apps/%s" $name) "dependsOn" $deps "components" $components
      "substitute" (dict "APP" $name) "keep" false) }}
 {{- end }}

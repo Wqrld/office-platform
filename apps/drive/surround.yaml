@@ -17,7 +17,7 @@ spec:
 
       - name: api
         backend: {name: drive-backend, port: 80}
-        # /api carries the WOPI host endpoints Collabora calls from OUTSIDE the cluster.
+        # /api carries the WOPI host endpoints the editor calls from OUTSIDE the cluster.
         paths: [/api, /admin, /static]
         # File bodies go straight to the object store, so what arrives here is metadata.
         requestBuffer: 25Mi
@@ -49,6 +49,6 @@ spec:
         - {datastore: cache}
         - {datastore: objectstore}
         - {identity: true}
-        - {app: collabora, port: 9980}    # /hosting/discovery, server to server
         - {external: true, port: 443}
+        # The editor's port joins this list from with-<editor>/.
 

@@ -1,0 +1,11 @@
+# Drive with OnlyOffice as its editor, not Collabora (docs/adr/0120): the other half of
+# `requiresOne`. cluster-full cannot hold both editors, so the per-app checks render
+# OnlyOffice — and Drive's with-onlyoffice/ — from here (tests/render.py, ALT).
+domain: example.org
+storageClass: longhorn
+gateway:
+  ip: 192.0.2.10
+  acmeEmail: ops@example.org
+  tlsIssuer: letsencrypt-gateway
+size: medium
+apps: {collabora: false, onlyoffice: true}

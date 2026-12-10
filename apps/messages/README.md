@@ -73,6 +73,20 @@ Its state (Bayes, reputation, ratelimits) lives in the cache Valkey through the 
 own `REDIS_URL`; eviction there costs retraining, not mail. It runs as Lua scripts
 (`@scripting`, which the shared ACL line allows), tested against exactly those permissions.
 
+### Calendars
+
+With Calendars on too, `with-calendars/` (the app table's `with`) adds the global `api_key`
+channel Calendars calls with, scopes `mailboxes:read` and `messages:send`. Its key is drawn
+once in `messages-service-tokens` (`platform/secrets/service-tokens.yaml`) and read by both
+deps releases; its id is a fixed UUID written in both components. The migrate Job upserts
+it after migrating, on every upgrade, storing only the key's SHA-256, and is the only
+workload here that gets the key. It leaves `is_active` alone, so a channel paused in the
+admin stays paused. Rotating the key is a generate-once rotation (`docs/install.md`), then a
+Calendars restart and a Messages upgrade (which re-runs the migrate Job) once
+`messages-calendars` and `calendars-messages` have refreshed (1h); mailbox invitations fail
+in between. Switching Calendars off leaves the channel in the database, with a key nothing
+holds any more.
+
 ## Pins and forks
 
 ### Where the chart comes from

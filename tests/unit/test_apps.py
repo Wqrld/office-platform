@@ -9,10 +9,15 @@ APPS = sorted(k.parent for k in (ROOT / "apps").glob("*/kustomization.yaml"))
 SIZES = ("small", "medium", "large")
 
 
+# Apps with no sized release: plain objects, the same at every size (apps/onlyoffice/README.md).
+UNSIZED = {"onlyoffice"}
+
+
 # Every app writes the same `<app>-sizes` generator out by hand: a kustomize Component cannot
 # carry it, because the ConfigMap's name and namespace are the app's and a Component cannot
 # be parameterised. So the copies are held uniform here instead.
-@pytest.mark.parametrize("app", APPS, ids=lambda a: a.name)
+
+@pytest.mark.parametrize("app", [a for a in APPS if a.name not in UNSIZED], ids=lambda a: a.name)
 def test_sizes_generator_is_uniform(app):
     k = yaml.safe_load((app / "kustomization.yaml").read_text())
     gen = [g for g in k.get("configMapGenerator", []) if g["name"] == f"{app.name}-sizes"]

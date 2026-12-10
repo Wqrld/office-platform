@@ -1,0 +1,53 @@
+# Drive, with OnlyOffice as its editor (charts/control-plane/apps.yaml, `requiresOne`;
+# docs/adr/0120). The discovery is fetched in-cluster; the URLs inside are OnlyOffice's
+# public ones (apps/onlyoffice/README.md).
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  # The JWT OnlyOffice checks on every /converter call: thumbnails fail without it.
+  - target: {kind: HelmRelease, name: drive-deps}
+    patch: |
+      - op: add
+        path: /spec/values/shared
+        value:
+          drive-onlyoffice:
+            WOPI_ONLYOFFICE_CONVERT_JWT_SECRET: {from: onlyoffice-service-tokens, key: jwt}
+
+  # No release `dependsOn`: OnlyOffice is plain objects, and `startsAfter` already holds
+  # app-drive until app-onlyoffice's Deployment is ready.
+  - target: {kind: HelmRelease, name: drive}
+    patch: |
+      - op: add
+        path: /spec/values/backend/envVars/WOPI_CLIENTS
+        value: onlyoffice
+      - op: add
+        path: /spec/values/backend/envVars/WOPI_ONLYOFFICE_DISCOVERY_URL
+        value: http://onlyoffice.office-onlyoffice.svc.cluster.local/hosting/discovery
+      # Document thumbnails, the fork's feature (README.md, The fork). OnlyOffice fetches
+      # the file back from WOPI_SRC_BASE_URL, Drive's public name.
+      - op: add
+        path: /spec/values/backend/envVars/WOPI_ONLYOFFICE_OPTIONS
+        value: '{"ThumbnailServiceUrl": "http://onlyoffice.office-onlyoffice.svc.cluster.local/converter"}'
+      # The same ten workloads as release.yaml's envFrom patches, plus the JWT.
+      - op: add
+        path: /spec/postRenderers/0/kustomize/patches/-
+        value:
+          target: {kind: "Deployment|Job", name: "drive-backend.*"}
+          patch: |
+            - op: add
+              path: /spec/template/spec/containers/0/envFrom/-
+              value: {secretRef: {name: drive-onlyoffice}}
+      - op: add
+        path: /spec/postRenderers/0/kustomize/patches/-
+        value:
+          target: {kind: CronJob, name: "drive-backend.*"}
+          patch: |
+            - op: add
+              path: /spec/jobTemplate/spec/template/spec/containers/0/envFrom/-
+              value: {secretRef: {name: drive-onlyoffice}}
+
+  - target: {kind: HelmRelease, name: drive-platform}
+    patch: |
+      - op: add
+        path: /spec/values/networkPolicy/egress/-
+        value: {app: onlyoffice, port: 80}      # discovery and thumbnails, server to server

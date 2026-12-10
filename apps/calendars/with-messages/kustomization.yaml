@@ -1,0 +1,31 @@
+# Calendars, with Messages on too (charts/control-plane/apps.yaml, `with`): mailbox
+# calendars, whose invitations go out from the mailbox through Messages' API. Standalone
+# calendars still send through the relay. README.md, Messages.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  # The channel id must be the one apps/messages/with-calendars/ upserts.
+  - target: {kind: HelmRelease, name: calendars-deps}
+    patch: |
+      - op: add
+        path: /spec/values/shared
+        value:
+          calendars-messages:
+            MESSAGES_API_KEY: {from: messages-service-tokens, key: calendars}
+            MESSAGES_CHANNEL_ID: 487c89df-26f0-5d06-9a23-db4c1c2b85a8
+
+  # The shared block: the backend looks mailboxes up, the worker sends the invitations.
+  # The PUBLIC url, as Docs reaches Find: pod to pod, Messages' SECURE_SSL_REDIRECT 301s
+  # every /api call (only /api/v1.0/mta/ is exempt). So the existing `external: 443`.
+  # Only read at runtime: nothing at startup calls Messages, so no `startsAfter`.
+  - target: {kind: HelmRelease, name: calendars}
+    patch: |
+      - op: add
+        path: /spec/values/backend/envFrom/-
+        value: {secretRef: {name: calendars-messages}}
+      - op: add
+        path: /spec/values/backend/envVars/FEATURE_MESSAGES_INTEGRATION
+        value: "true"
+      - op: add
+        path: /spec/values/backend/envVars/MESSAGES_API_URL
+        value: https://messages.${BASE_DOMAIN}

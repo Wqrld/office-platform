@@ -7,8 +7,14 @@
 #                                  none on an internal app
 #   internal: true                 not chosen: pulled in by what requires it, dropped with it
 #   requires: [app, ...]           what must run with it: switched on with it, in any order
-#   startsAfter: [app, ...]        what must be ready before it installs (`dependsOn`). Only for
-#                                  an install-time call: a runtime one only delays every rollout
+#   requiresOne: [app, ...]        alternatives: exactly one must be on, chosen by the
+#                                  organisation; none is switched on for it
+#   startsAfter: [app, ...]        what must be ready before it installs (`dependsOn`), of those
+#                                  that are on. Only for an install-time call: a runtime one
+#                                  only delays every rollout
+#   with: [app, ...]               what it is wired to when that app is on too: its
+#                                  Kustomization adds the component apps/<app>/with-<other>/.
+#                                  Nothing is switched on; an app that is off adds nothing
 #   hosts: [name, ...]             its subdomains, so the certificate's SANs: an app that is
 #                                  off has none and needs no DNS record
 #   switcher: {name, logo, maturity}  its entry in every switcher (SERVICES_JSON), logo a
@@ -33,16 +39,24 @@
 #   search: [pattern, ...]         an OpenSearch user granted exactly these index patterns
 #   bucket: true                   may create a bucket and a key on the platform's Garage
 #
-# Collabora is NOT an OIDC client: Drive hands it a WOPI token, its only credential.
+# Drive's two editors (docs/adr/0120). Neither is an OIDC client: Drive hands it a WOPI
+# token, its only credential. OnlyOffice keeps its own Postgres, Redis and RabbitMQ inside
+# its one pod (apps/onlyoffice/README.md), so nothing is provisioned for it here.
 collabora:
   default: true
   hosts: [collabora]
 
-# `configure-wopi` calls Collabora's discovery at install. The logo is Drive's header mark.
+onlyoffice:
+  default: false
+  hosts: [onlyoffice]
+
+# `configure-wopi` calls the editor's discovery at install; `with-<editor>/` is its wiring.
+# The logo is Drive's header mark.
 drive:
   default: true
-  requires: [collabora]
-  startsAfter: [collabora]
+  requiresOne: [collabora, onlyoffice]
+  startsAfter: [collabora, onlyoffice]
+  with: [collabora, onlyoffice]
   hosts: [drive]
   switcher: {name: Drive, logo: /assets/logo-icon_beta.svg, maturity: stable}
   postgres: {extensions: [ltree, pg_trgm, unaccent]}
@@ -91,6 +105,8 @@ calendars:
   # Dramatiq's dispatch script calls KEYS (platform/valkey/README.md).
   acl: {broker: +keys}
   oidc: {description: Calendars — agenda's delen en vergaderingen plannen}
+  # Mailbox calendars: invitations sent from the mailbox, through Messages' API.
+  with: [messages]
 
 # DATABASE_URL is assembled unescaped (hence no symbols in generated passwords). No logout
 # endpoints, so `shape: login` (apps/projects/README.md, Known gaps).
@@ -119,6 +135,8 @@ messages:
   oidc: {description: Messages — gedeelde mailboxen}
   # The index name is fixed in its code (search/mapping.py).
   search: [messages]
+  # The api_key channel Calendars calls with (apps/messages/with-calendars/).
+  with: [calendars]
 
 # Meet's media. `livekit.` is signalling; `turn.` is an A record, never HTTPS, so not a host.
 livekit:

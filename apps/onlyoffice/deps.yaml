@@ -1,0 +1,15 @@
+# OnlyOffice — 1 of 3: only the JWT it shares with Drive. It is handed a WOPI token by Drive,
+# never talks to Keycloak, and keeps its own datastores inside its pod (README.md).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata: {name: onlyoffice-deps, namespace: office-onlyoffice}
+spec:
+  interval: 30m
+  chartRef: {kind: HelmChart, name: platform-deps, namespace: flux-system}
+  values:
+    app: onlyoffice
+    baseDomain: ${BASE_DOMAIN}
+
+    shared:
+      onlyoffice-jwt:
+        JWT_SECRET: {from: onlyoffice-service-tokens, key: jwt}

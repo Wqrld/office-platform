@@ -54,7 +54,7 @@
       ]
     },
     "apps": {
-      "description": "Which apps run: `<app>: true|false`. An app not named takes its `default` from charts/control-plane/apps.yaml, the list of what exists; a name the table lacks is refused. Disabling an app removes it and keeps its data: database, role, passwords and bucket live in the platform layer, which provisions every app whether enabled or not, so re-enabling reconnects to them. Dependencies are enforced (drive needs collabora, docs needs find, meet needs docs; livekit follows meet). Messages is off by default: it needs port 25 open in both directions and a PTR record for its egress address (apps/messages/README.md, Mail DNS).",
+      "description": "Which apps run: `<app>: true|false`. An app not named takes its `default` from charts/control-plane/apps.yaml, the list of what exists; a name the table lacks is refused. Disabling an app removes it and keeps its data: database, role, passwords and bucket live in the platform layer, which provisions every app whether enabled or not, so re-enabling reconnects to them. Dependencies are enforced (drive needs exactly one editor, collabora or onlyoffice; docs needs find, meet needs docs; livekit follows meet). OnlyOffice is the free Community Edition, capped at 20 simultaneous connections (apps/onlyoffice/README.md). Messages is off by default: it needs port 25 open in both directions and a PTR record for its egress address (apps/messages/README.md, Mail DNS).",
       "type": "object",
       "additionalProperties": {
         "type": "boolean"

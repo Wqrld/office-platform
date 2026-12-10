@@ -25,6 +25,7 @@ this implements). Each names what it amends.
 | [0117](0117-label-domain-stays.md) | accepted | The `office.haaijer.dev/*` label domain stays: renaming it detaches every route unless done in two releases |
 | [0118](0118-collaboration-server-is-yhub.md) | accepted | **Docs' collaboration server is yhub**: its own database and Valkey prefix, routes split by upstream's list, legacy documents migrated in place |
 | [0119](0119-monitoring-is-a-cluster-layer.md) | proposed | **Monitoring is a leaf layer, on by default at every size**: `monitoring.mode: platform\|external\|off`; nothing depends on it, nothing is collected unless a rule reads it (no node-exporter), symptom alerts over every namespace, a probe per public host |
+| [0120](0120-drive-editor-is-a-choice.md) | proposed | **Drive's editor is a choice**: Collabora (default) or OnlyOffice's Community image, exactly one, enforced by `requiresOne`; the wiring is `apps/drive/with-<editor>/` |
 
 Superseded from the design set: `0002` (library chart per component) → `0104` and the
 three charts in `charts/`; `0012` (upstream La Suite charts) → `0104`; `0013` (Kyverno

@@ -1,0 +1,24 @@
+# OnlyOffice's Community image, pinned in apps/onlyoffice/documentserver.yaml. Its three-part
+# tags: the fourth part is a rebuild of the same version, and does not parse as semver.
+# Read the release notes for WOPI and JWT changes: both ends of Drive's wiring live there.
+name: "OnlyOffice documentserver"
+
+sources:
+  documentserver:
+    name: "latest onlyoffice/documentserver"
+    kind: dockerimage
+    spec:
+      image: "onlyoffice/documentserver"
+      architecture: amd64
+      tagfilter: '^[0-9]+\.[0-9]+\.[0-9]+$'
+      versionfilter: {kind: semver, pattern: ">=10.0.0"}
+
+targets:
+  image:
+    name: "documentserver image tag"
+    kind: file
+    sourceid: documentserver
+    spec:
+      file: "apps/onlyoffice/documentserver.yaml"
+      matchpattern: 'onlyoffice/documentserver:[0-9]+\.[0-9]+\.[0-9]+'
+      replacepattern: 'onlyoffice/documentserver:{{ source "documentserver" }}'

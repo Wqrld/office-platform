@@ -28,7 +28,8 @@ spec:
 
     staticFiles: {enabled: true}
 
-    # `external: 443` is OIDC discovery and outbound channel sync.
+    # `external: 443` is OIDC discovery, outbound channel sync and, with Messages on,
+    # Messages' public API (README.md, Messages).
     networkPolicy:
       egress:
         - {datastore: postgres}

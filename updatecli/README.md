@@ -25,6 +25,7 @@ Run both from the repository root — target paths are relative to the working d
 | Meet chart tag | `apps/meet/source.yaml` | `suitenumerique/meet` git tags |
 | Meet image tags ×7 | `apps/meet/release.yaml` | the same git tag |
 | LiveKit image tags ×2 | `apps/livekit/release.yaml` | Docker Hub tags; the chart commit is moved by hand |
+| OnlyOffice image tag | `apps/onlyoffice/documentserver.yaml` | Docker Hub tags |
 | whisperx image tag | `apps/meet/whisperx.yaml` | `suitenumerique/meet-whisperx` git tags |
 | Find chart commit + image | `apps/find/source.yaml`, `apps/find/release.yaml` | `suitenumerique/find` main, image digest |
 | Calendars chart + image tags ×3 | `apps/calendars/release.yaml` | our Helm repo, the fork's git tags |

@@ -7,7 +7,8 @@ Celery Beat, plus the `migrate`, `createsuperuser` and `configure-wopi` Jobs. Dr
 is close to Docs' with three differences: uploads go from the browser straight to the
 object store (presigned, so `s3.<domain>` is published and the bucket has CORS —
 `deps.yaml`), the chart has no `envFrom` (a `postRenderers` patch adds it — `release.yaml`,
-`apps/README.md`, Conventions), and collaborative editing is WOPI to Collabora. How each
+`apps/README.md`, Conventions), and collaborative editing is WOPI to the editor the organisation picked, Collabora or
+OnlyOffice (`with-collabora/`, `with-onlyoffice/`; docs/adr/0120). How each
 value is wired is commented on the value itself; below is what is not visible from the
 files.
 
@@ -19,9 +20,10 @@ The fork's chart at git tag `v1.1.1-office.7`, path `src/helm/drive` (`wqrld-dri
 ### The fork
 
 Drive runs from `github.com/Wqrld/drive`: upstream `main` (release `v1.1.1`) plus document
-thumbnails in the right panel, a celery task that posts each ready file to Collabora's
-`/cool/convert-to/png` and stores the first page beside it (`WOPI_COLLABORA_OPTIONS`,
-`ThumbnailServiceUrl`). The feature is on branch `feature/explorer-grid-view`, meant for upstream;
+thumbnails in the right panel, a celery task that posts each ready file to the editor
+(Collabora's `/cool/convert-to/png`, or OnlyOffice's `/converter`, signed with the shared
+JWT) and stores the first page beside it (`WOPI_<EDITOR>_OPTIONS`, `ThumbnailServiceUrl`,
+set in `with-<editor>/`). The feature is on branch `feature/explorer-grid-view`, meant for upstream;
 the `office` branch adds two fork-only commits: `.github/workflows/ghcr.yml`, which publishes
 `ghcr.io/wqrld/drive-backend` and `-frontend` on every `v*-office.*` tag, and a migration
 `0040` that only creates `thumbnail_updated_at` when it is missing (the `v0.23.0-office.*`
@@ -42,8 +44,8 @@ push (no `gh-pages` branch); nothing here reads that chart repository.
 
 ## Install order / first admin
 
-`drive: {requires: [collabora]}` in `charts/control-plane/apps.yaml`: the `configure-wopi`
-Job calls Collabora's discovery at install. The admin account is the `createsuperuser`
+`drive: {requiresOne: [collabora, onlyoffice]}` in `charts/control-plane/apps.yaml`: exactly
+one editor, and the `configure-wopi` Job calls its discovery at install. The admin account is the `createsuperuser`
 Job's; `USERNAME_FIELD` is `admin_email`, which upstream's `--email` does not set
 (`release.yaml`).
 

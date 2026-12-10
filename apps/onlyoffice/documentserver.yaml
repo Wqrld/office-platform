@@ -1,0 +1,60 @@
+# OnlyOffice — 2 of 3: the Community Edition, `onlyoffice/documentserver`, as two plain
+# objects. Its chart (`docs`) runs only the paid editions, and the free cluster images stopped
+# at 8.3.3 (docs/adr/0120). One container runs the editor with its own Postgres, Redis and
+# RabbitMQ under supervisord, as root: within PSA `baseline`, never `restricted`. README.md.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: onlyoffice
+  namespace: office-onlyoffice
+  labels: {app.kubernetes.io/name: onlyoffice, app.kubernetes.io/part-of: office}
+spec:
+  # ONE REPLICA, not a size: every editor of a document must reach the pod holding it, and
+  # the Gateway cannot hash on `WOPISrc` (apps/collabora/README.md, One replica). Each pod
+  # has its own database too. The Community Edition's 20 connections are per pod anyway.
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app.kubernetes.io/name: onlyoffice}}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: onlyoffice, app.kubernetes.io/part-of: office}
+    spec:
+      priorityClassName: office-app
+      securityContext:
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: documentserver
+          image: docker.io/onlyoffice/documentserver:10.0.0
+          envFrom: [{secretRef: {name: onlyoffice-jwt}}]
+          env:
+            - {name: JWT_ENABLED, value: "true"}
+            # Drive speaks only WOPI; the editor is opened from its discovery.
+            - {name: WOPI_ENABLED, value: "true"}
+          ports: [{name: http, containerPort: 80}]
+          # supervisord starts Postgres, RabbitMQ and Redis before the editor: minutes, on
+          # a cold node.
+          startupProbe:
+            httpGet: {path: /healthcheck, port: http}
+            periodSeconds: 10
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: {path: /healthcheck, port: http}
+            periodSeconds: 30
+          readinessProbe:
+            httpGet: {path: /healthcheck, port: http}
+            periodSeconds: 10
+          # The same at every size: the 20-connection cap decides, not the head count.
+          # A first guess, to be measured like the rest (apps/README.md, Sizing).
+          resources:
+            requests: {cpu: 500m, memory: 2Gi}
+            limits: {memory: 4Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: onlyoffice
+  namespace: office-onlyoffice
+  labels: {app.kubernetes.io/name: onlyoffice, app.kubernetes.io/part-of: office}
+spec:
+  selector: {app.kubernetes.io/name: onlyoffice}
+  ports: [{name: http, port: 80, targetPort: http}]

@@ -8,10 +8,10 @@ metadata:
   namespace: office-drive
 spec:
   interval: 30m
+  # The editor's release joins this list from with-<editor>/: `configure-wopi` calls its
+  # /hosting/discovery at install.
   dependsOn:
     - {name: drive-deps}
-    # The `configure-wopi` Job calls Collabora's /hosting/discovery at install.
-    - {name: collabora, namespace: office-collabora}
   chart:
     spec:
       chart: src/helm/drive
@@ -114,14 +114,10 @@ spec:
         FRONTEND_JS_URL: https://drive.${BASE_DOMAIN}/custom/switcher.js
         MALWARE_DETECTION_BACKEND: lasuite.malware_detection.backends.dummy.DummyBackend
 
-        # Each name in WOPI_CLIENTS is read back as WOPI_<NAME>_DISCOVERY_URL. Fetched
-        # in-cluster; the URLs inside are Collabora's public ones (README.md).
-        WOPI_CLIENTS: collabora
-        WOPI_COLLABORA_DISCOVERY_URL: http://collabora-online.office-collabora.svc.cluster.local:9980/hosting/discovery
-        WOPI_SRC_BASE_URL: https://drive.${BASE_DOMAIN}   # Collabora calls back from outside
+        # WOPI_CLIENTS, its discovery URL and the thumbnail options are the editor's:
+        # with-collabora/ or with-onlyoffice/ (docs/adr/0120).
+        WOPI_SRC_BASE_URL: https://drive.${BASE_DOMAIN}   # the editor calls back from outside
         WOPI_DISABLE_CHAT: "1"          # unmoderated side channel inside the editor
-        # Document thumbnails, the fork's feature (README.md, The fork).
-        WOPI_COLLABORA_OPTIONS: '{"ThumbnailServiceUrl": "http://collabora-online.office-collabora.svc.cluster.local:9980/cool/convert-to"}'
         # Every ten minutes, not upstream's 03:00: the configuration lives in an evicting
         # cache, and until it is refilled every document is "unsupported format" (README.md).
         WOPI_CONFIGURATION_CRONTAB_MINUTE: "*/10"

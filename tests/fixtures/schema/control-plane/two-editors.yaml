@@ -1,0 +1,4 @@
+# expect: apps.drive takes one of apps.collabora, apps.onlyoffice: turn the others off
+domain: example.org
+gateway: {ip: 10.0.0.5, acmeEmail: ops@example.org}
+apps: {onlyoffice: true}
