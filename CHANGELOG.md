@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.6.3 — 2026-12-10
+
 - Fix: OnlyOffice keeps its WOPI proof keys on a 1Gi volume. Each restart made new keys,
   and Drive refused every edit for up to ten minutes. After upgrading, run Drive's
   `trigger_wopi_configuration` once (apps/onlyoffice/README.md, Proof keys).
