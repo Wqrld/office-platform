@@ -58,7 +58,7 @@ spec:
         passwordKey: password
 
       # Off: the generator reads the live Secret back, which Flux's render cannot, so every
-      # reconcile would mint a key. Drive does not verify X-WOPI-Proof. Revisit with replicas.
+      # reconcile would mint a key. Drive verifies X-WOPI-Proof (README.md). Revisit with replicas.
       proofKeyGeneration: {enabled: false}
 
     service: {port: 9980}

@@ -39,6 +39,17 @@ request's Host. Fetched at the Service, the editor URL is
 the browser is told to load. Measured on prod. So Drive fetches it at
 `https://onlyoffice.<domain>/hosting/discovery` (`apps/drive/with-onlyoffice/`).
 
+### Proof keys
+
+Drive verifies `X-WOPI-Proof` against the public key in OnlyOffice's discovery, which it
+caches and refreshes every ten minutes. The entrypoint generates the key pair into
+`/var/www/onlyoffice/Data` only when none is there. Without a volume, every restart made new
+keys, and Drive answered every WOPI call with a 500 (`Invalid request signature`) until its
+next refresh. Measured on prod. `onlyoffice-data` (1Gi) keeps them. If you lose the volume, or
+on the first start, run
+`kubectl -n office-drive exec deploy/drive-backend -- python manage.py trigger_wopi_configuration`,
+or wait ten minutes.
+
 ### Twenty connections
 
 The Community Edition serves at most **20 simultaneous editor connections**. That limit is
@@ -51,8 +62,8 @@ chart (not wired here).
 Postgres, Redis and RabbitMQ hold only the state of open editing sessions; the documents live
 in Drive. A restart drops every open session; whether unsaved edits reach Drive first is to be
 measured. Nothing here is backed up, because nothing here needs to be.
-No volume is mounted: the image initialises its database at build time, and an empty volume
-over `/var/lib/postgresql` would hide it.
+The database stays in the container: the image initialises it at build time, and an empty
+volume over `/var/lib/postgresql` would hide it. The one volume holds the proof keys (below).
 
 ### Root, so PSA `baseline`
 

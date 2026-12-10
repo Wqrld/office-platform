@@ -16,6 +16,15 @@ data:
       {"address": "*", "allowed": false}
     ]}}}}
 ---
+# The WOPI proof keys, generated on the first start and reused after (README.md, Proof keys).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: onlyoffice-data, namespace: office-onlyoffice}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ${STORAGE_CLASS}
+  resources: {requests: {storage: 1Gi}}
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -67,9 +76,12 @@ spec:
               mountPath: /etc/onlyoffice/documentserver/local-production-linux.json
               subPath: local-production-linux.json
               readOnly: true
+            - {name: data, mountPath: /var/www/onlyoffice/Data}
       volumes:
         - name: config
           configMap: {name: onlyoffice-config}
+        - name: data
+          persistentVolumeClaim: {claimName: onlyoffice-data}
 ---
 apiVersion: v1
 kind: Service

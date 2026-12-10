@@ -133,9 +133,10 @@ The chart can generate one, and its own values file says not to under Flux: the 
 reads the previous Secret back from the live cluster, which `helm template` does not do, so
 every reconcile mints a fresh key and rotates it under the running pods.
 
-We do not need one. Drive does not verify the `X-WOPI-Proof` header — its own WOPI tests
-pass `proof_keys: {}` — and with one replica coolwsd's per-process ephemeral key is
-self-consistent. This decision is tied to the replica count: revisit both together, never
+Drive DOES verify `X-WOPI-Proof` (measured with OnlyOffice: `Invalid request signature`),
+against the key in discovery, refreshed every ten minutes. coolwsd's per-process key works
+with one replica, but a Collabora restart likely leaves editing failing until that refresh
+(apps/onlyoffice/README.md, Proof keys); not yet measured. This decision is tied to the replica count: revisit both together, never
 one alone.
 
 ## Upstream PRs
