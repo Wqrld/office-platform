@@ -5,6 +5,9 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Calendars' header shows our own logo, in English (`apps/calendars/logo.svg`).
+- Drive's logo is lettered in Albert Sans: Marianne is licensed to the French state only.
+
 ## 2.6.4 — 2026-12-10
 
 - Drive's header shows our own logo, without the BETA badge (`apps/drive/theme.css`).

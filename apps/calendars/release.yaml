@@ -154,6 +154,11 @@ spec:
       persistence:
         config: {type: emptyDir, mountPath: /config/caddy}
         data: {type: emptyDir, mountPath: /data/caddy}
+      # A subPath mount: a changed logo needs a frontend restart.
+      extraVolumes:
+        - {name: logo, configMap: {name: calendars-logo}}
+      extraVolumeMounts:
+        - {name: logo, mountPath: /srv/cal_logotype_text_no_number.svg, subPath: logo.svg, readOnly: true}
       # No envVars: the SPA was built with an empty API origin, so it uses the page's own.
 
     caldav:

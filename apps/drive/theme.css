@@ -1,5 +1,5 @@
 /* Drive's header logo, without upstream's BETA badge. */
 .drive__header__logo {
   background-image: url("logo.svg") !important;
-  width: 117px;
+  width: 115px;
 }

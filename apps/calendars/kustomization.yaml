@@ -29,3 +29,12 @@ configMapGenerator:
     files: [../gaufre.js]
     options:
       disableNameSuffixHash: true
+
+  # Our header logo, mounted over upstream's (release.yaml): there is no CSS hook.
+  - name: calendars-logo
+    namespace: office-calendars
+    files: [logo.svg]
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
