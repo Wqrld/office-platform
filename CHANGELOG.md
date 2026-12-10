@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.6.1 — 2026-12-10
+
 - Fix: with OnlyOffice, Drive fetches its discovery at `onlyoffice.<domain>`. Fetched
   in-cluster, every editor URL pointed at the Service, which the browser cannot load.
 
