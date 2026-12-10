@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.6.4 — 2026-12-10
+
 - Drive's header shows our own logo, without the BETA badge (`apps/drive/theme.css`).
 
 ## 2.6.3 — 2026-12-10
