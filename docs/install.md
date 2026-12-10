@@ -180,8 +180,7 @@ own Alertmanager, or watch `https://<alertmanager>/api/v2/alerts` from outside.
 - **Collabora** needs `CHOWN,FOWNER,MKNOD,SYS_CHROOT` and no `allowPrivilegeEscalation: false`;
   already set. Two startup ERR lines about the jail are expected.
 - **OnlyOffice instead of Collabora** caps Drive at 20 simultaneous editors (the Community
-  Edition), and refuses WOPI calls to a private address: if `drive.<domain>` resolves to
-  one from inside the cluster, see `apps/onlyoffice/README.md`.
+  Edition).
 - **Find is title-only** until `docs/reindex-docs.yaml` runs after a restore, silently.
 - **Docs' theme is cached in Redis for 24h**; clear `*theme*` in db 1 after changing it.
 - `calendars-caldav-initdb` probes `PGDATABASE=postgres`; the role needs CONNECT there.

@@ -2,6 +2,20 @@
 # objects. Its chart (`docs`) runs only the paid editions, and the free cluster images stopped
 # at 8.3.3 (docs/adr/0120). One container runs the editor with its own Postgres, Redis and
 # RabbitMQ under supervisord, as root: within PSA `baseline`, never `restricted`. README.md.
+#
+# Read after the local.json the entrypoint writes (NODE_ENV=production-linux). WOPI calls go
+# only to Drive: without a rule naming it they are refused, with `*` any WOPI host could
+# have documents edited here (README.md, WOPI hosts).
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: onlyoffice-config, namespace: office-onlyoffice}
+data:
+  local-production-linux.json: |
+    {"services": {"CoAuthoring": {"ipfilter": {"rules": [
+      {"address": "drive.${BASE_DOMAIN}", "allowed": true},
+      {"address": "*", "allowed": false}
+    ]}}}}
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -48,6 +62,14 @@ spec:
           resources:
             requests: {cpu: 500m, memory: 2Gi}
             limits: {memory: 4Gi}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/onlyoffice/documentserver/local-production-linux.json
+              subPath: local-production-linux.json
+              readOnly: true
+      volumes:
+        - name: config
+          configMap: {name: onlyoffice-config}
 ---
 apiVersion: v1
 kind: Service

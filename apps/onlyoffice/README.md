@@ -78,14 +78,16 @@ and signs its `/converter` calls with it, which is how it renders thumbnails. Wi
 matching secret, editing works but every thumbnail fails. To rotate it, delete the Secret and
 restart both.
 
-### WOPI hosts are not restricted
+### WOPI calls go to Drive only
 
-Collabora refuses any WOPI host outside its alias groups. OnlyOffice has no such list: WOPI
-requests are not covered by the JWT, so anyone can open a document from their own WOPI host
-on our editor. Private addresses are refused (the request-filtering agent's default), so it
-cannot reach into the cluster. If Drive's public name resolves to a private address from
-inside the cluster (a MetalLB hairpin), WOPI calls fail with a filtering error. The fix is
-`ALLOW_PRIVATE_IP_ADDRESS=true`, which also opens the cluster. Measure this before you set it.
+OnlyOffice 10 refuses a WOPI call to any address its `ipfilter` rules do not name, and the
+default `*` does not count: `wopi egress refuses drive.<domain>: address … is not named by
+services.CoAuthoring.ipfilter.rules`, and the editor shows "Access forbidden". Measured on prod.
+`onlyoffice-config` (`documentserver.yaml`) names `drive.<domain>` and denies `*`, so no other
+WOPI host can have documents edited here, as Collabora's alias groups do. It is mounted as
+`local-production-linux.json`, which node-config reads after the `local.json` the entrypoint
+rewrites on every start. A hostname works as a rule; Drive's name resolves to a public
+address on prod, so the private-address filter never came into it.
 
 ### The edge deny list
 

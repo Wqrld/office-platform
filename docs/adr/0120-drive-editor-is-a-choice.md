@@ -27,8 +27,8 @@ serves at most 20 simultaneous connections.
 
 ## Consequences
 
-- An organisation that picks OnlyOffice gets a cap of 20 concurrent editors and a WOPI
-  endpoint that accepts any public WOPI host (`apps/onlyoffice/README.md`).
+- An organisation that picks OnlyOffice gets a cap of 20 concurrent editors. Its WOPI calls
+  go to Drive only, by an `ipfilter` rule (`apps/onlyoffice/README.md`).
 - A paid edition on upstream's chart is not supported. Adding it later is a new
   `apps/onlyoffice/` that keeps the same Service name, so Drive's wiring does not move.
 - The per-app checks render OnlyOffice from `tests/cases/cluster-onlyoffice.yaml`, because
