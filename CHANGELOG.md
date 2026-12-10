@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.6.0 — 2026-12-10
+
 - Drive's editor is a choice: Collabora, as before, or OnlyOffice (`apps: {collabora: false,
   onlyoffice: true}`; `docs/adr/0120`). OnlyOffice is the free Community image, capped at 20
   simultaneous connections. The control plane refuses Drive with no editor or with both. A
