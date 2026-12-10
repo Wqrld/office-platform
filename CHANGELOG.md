@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.6.2 — 2026-12-10
+
 - Fix: OnlyOffice 10 refused every WOPI call to Drive ("Access forbidden") until an
   `ipfilter` rule names it. It now names `drive.<domain>` and denies every other WOPI host.
 
