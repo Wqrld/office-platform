@@ -1,6 +1,6 @@
 # Drive, with OnlyOffice as its editor (charts/control-plane/apps.yaml, `requiresOne`;
-# docs/adr/0120). The discovery is fetched in-cluster; the URLs inside are OnlyOffice's
-# public ones (apps/onlyoffice/README.md).
+# docs/adr/0120). The discovery is fetched at the PUBLIC name: OnlyOffice writes the editor
+# URLs from the request's Host, so in-cluster they point at the Service (apps/onlyoffice/README.md).
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 patches:
@@ -22,7 +22,7 @@ patches:
         value: onlyoffice
       - op: add
         path: /spec/values/backend/envVars/WOPI_ONLYOFFICE_DISCOVERY_URL
-        value: http://onlyoffice.office-onlyoffice.svc.cluster.local/hosting/discovery
+        value: https://onlyoffice.${BASE_DOMAIN}/hosting/discovery
       # Document thumbnails, the fork's feature (README.md, The fork). OnlyOffice fetches
       # the file back from WOPI_SRC_BASE_URL, Drive's public name.
       - op: add
@@ -50,4 +50,4 @@ patches:
     patch: |
       - op: add
         path: /spec/values/networkPolicy/egress/-
-        value: {app: onlyoffice, port: 80}      # discovery and thumbnails, server to server
+        value: {app: onlyoffice, port: 80}      # thumbnails (/converter), server to server

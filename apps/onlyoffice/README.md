@@ -31,6 +31,14 @@ There is no admin console in the Community Edition.
 
 ## Gotchas
 
+### Discovery must be fetched at the public name
+
+OnlyOffice has no `server_name`: it writes every URL in `/hosting/discovery` from the
+request's Host. Fetched at the Service, the editor URL is
+`http://onlyoffice.office-onlyoffice.svc.cluster.local/hosting/wopi/...`, and that is what
+the browser is told to load. Measured on prod. So Drive fetches it at
+`https://onlyoffice.<domain>/hosting/discovery` (`apps/drive/with-onlyoffice/`).
+
 ### Twenty connections
 
 The Community Edition serves at most **20 simultaneous editor connections**. That limit is
@@ -83,7 +91,7 @@ inside the cluster (a MetalLB hairpin), WOPI calls fail with a filtering error. 
 
 `/info`, `/internal`, `/converter`, `/ConvertService.ashx`, `/coauthoring/CommandService.ashx`,
 `/command` and `/example` are server-to-server or diagnostic, and are answered 403 at the
-Gateway. Drive reaches `/converter` and `/hosting/discovery` in-cluster.
+Gateway. Drive reaches `/converter` in-cluster, and `/hosting/discovery` at the public name.
 
 ## Upstream PRs
 

@@ -5,6 +5,9 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Fix: with OnlyOffice, Drive fetches its discovery at `onlyoffice.<domain>`. Fetched
+  in-cluster, every editor URL pointed at the Service, which the browser cannot load.
+
 ## 2.6.0 — 2026-12-10
 
 - Drive's editor is a choice: Collabora, as before, or OnlyOffice (`apps: {collabora: false,
