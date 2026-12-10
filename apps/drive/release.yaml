@@ -112,6 +112,7 @@ spec:
         # On a 401, retry OIDC silently before showing the login page.
         FRONTEND_SILENT_LOGIN_ENABLED: "true"
         FRONTEND_JS_URL: https://drive.${BASE_DOMAIN}/custom/switcher.js
+        FRONTEND_CSS_URL: https://drive.${BASE_DOMAIN}/custom/theme.css
         MALWARE_DETECTION_BACKEND: lasuite.malware_detection.backends.dummy.DummyBackend
 
         # WOPI_CLIENTS, its discovery URL and the thumbnail options are the editor's:

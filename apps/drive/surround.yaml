@@ -40,7 +40,8 @@ spec:
         - {path: "/media/preview/"}
         - {path: "/media/", headers: {Content-Disposition: attachment}}
 
-    # switcher.js too, the button Drive's frontend lacks (apps/README.md, The switcher).
+    # switcher.js too, the button Drive's frontend lacks (apps/README.md, The switcher),
+    # and theme.css with our logo.
     staticFiles: {enabled: true, filesConfigMap: drive-switcher}
 
     networkPolicy:

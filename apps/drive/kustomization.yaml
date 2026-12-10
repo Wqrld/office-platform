@@ -22,10 +22,10 @@ configMapGenerator:
       disableNameSuffixHash: true
       labels: {reconcile.fluxcd.io/watch: Enabled}
 
-  # The two switcher scripts (apps/README.md, The switcher), served by the surround.
+  # Served by the surround: the switcher scripts (apps/README.md, The switcher) and our logo.
   - name: drive-switcher
     namespace: office-drive
-    files: [../switcher.js, ../gaufre.js]
+    files: [../switcher.js, ../gaufre.js, theme.css, logo.svg]
     options:
       disableNameSuffixHash: true
       annotations:

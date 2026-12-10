@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Drive's header shows our own logo, without the BETA badge (`apps/drive/theme.css`).
+
 ## 2.6.3 — 2026-12-10
 
 - Fix: OnlyOffice keeps its WOPI proof keys on a 1Gi volume. Each restart made new keys,
