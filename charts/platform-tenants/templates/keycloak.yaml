@@ -22,7 +22,9 @@ What it may do, and what it may not:
 {{- end }}{{ end }}
 {{- $profile := dict "providerId" "declarative-user-profile" "subComponents" dict "config" (dict "kc.user.profile.config" (list (.Files.Get "files/user-profile.yaml" | fromYaml | toJson))) }}
 {{- $components := dict "org.keycloak.userprofile.UserProfileProvider" (list $profile) }}
-{{- $realm := .Files.Get "files/realm.yaml" | fromYaml | merge (dict "clients" $clients "components" $components) | toYaml }}
+{{- $set := dict "clients" $clients "components" $components }}
+{{- with .Values.loginTheme }}{{ $_ := set $set "loginTheme" . }}{{ end }}
+{{- $realm := .Files.Get "files/realm.yaml" | fromYaml | merge $set | toYaml }}
 {{- $k := .Values.keycloak }}
 {{- /* Everything the Job's template is made of: a Job's template is immutable, so a
    changed template under the same name fails the upgrade. */}}

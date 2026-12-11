@@ -15,6 +15,10 @@ data:
   {{- with .Values.cluster.loadBalancer }}{{ if .install }}
   LB_POOL: {{ .pool | toJson | quote }}
   {{- end }}{{ end }}
+  LOGIN_THEME: {{ .Values.identity.theme.name | default "" | quote }}
+  {{- with .Values.identity.theme.configMap }}
+  LOGIN_THEME_CONFIGMAP: {{ . | quote }}
+  {{- end }}
   TLS_ISSUER: {{ .Values.gateway.tlsIssuer | quote }}
   ACME_EMAIL: {{ .Values.gateway.acmeEmail | quote }}
   S3_MODE: {{ .Values.objectStore.mode | quote }}

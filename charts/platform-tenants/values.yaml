@@ -22,6 +22,8 @@ postgresCluster: office-pg
 garageCluster: office-s3
 passwordGenerator: office-password
 
+loginTheme: ""                   # ${LOGIN_THEME}; empty leaves the realm's as it is
+
 # The realm reconcile Job. keycloak-config-cli moves with Keycloak (schema).
 keycloak:
   url: http://keycloak-service.office-identity.svc:8080

@@ -1,0 +1,19 @@
+# In when `identity.theme` is set: the organisation's theme JAR, from its ConfigMap, as a
+# Keycloak provider. `unsupported` is the operator's only way to mount a file.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target: {kind: Keycloak, name: keycloak, namespace: office-identity}
+    patch: |
+      - op: add
+        path: /spec/unsupported
+        value:
+          podTemplate:
+            spec:
+              containers:
+                - name: keycloak
+                  volumeMounts:
+                    - {name: login-theme, mountPath: /opt/keycloak/providers/theme.jar, subPath: theme.jar, readOnly: true}
+              volumes:
+                - name: login-theme
+                  configMap: {name: "${LOGIN_THEME_CONFIGMAP}"}

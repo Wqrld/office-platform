@@ -17,6 +17,7 @@ data:
   GATEWAY_IP: "192.0.2.20"
   GATEWAY_CLASS: "eg"
   LB_ANNOTATIONS: "{\"metallb.universe.tf/loadBalancerIPs\":\"192.0.2.20\"}"
+  LOGIN_THEME: ""
   TLS_ISSUER: "letsencrypt-gateway"
   ACME_EMAIL: "ops@example.org"
   S3_MODE: "garage"

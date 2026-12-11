@@ -17,6 +17,7 @@ data:
   GATEWAY_IP: "10.0.0.5"
   GATEWAY_CLASS: "eg"
   LB_ANNOTATIONS: "{}"
+  LOGIN_THEME: ""
   TLS_ISSUER: "letsencrypt-gateway"
   ACME_EMAIL: "ops@example.org"
   S3_MODE: "external"

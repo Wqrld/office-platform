@@ -24,6 +24,10 @@ cluster:
     kind: metallb                 # metallb: the Gateway pinned to gateway.ip; none: the cluster allocates
     install: false
     pool: []                      # for MetalLB: "10.0.0.5/32", "10.0.0.5-10.0.0.6"
+identity:
+  theme:                          # your own login theme (docs/install.md, Login theme)
+    name: ""
+    configMap: ""
 smtp:
   configured: false               # false ships a placeholder relay (docs/install.md, "Mail")
 # Alerts on what users notice (adr/0119): the platform's own stack, rules for the cluster's, or none.

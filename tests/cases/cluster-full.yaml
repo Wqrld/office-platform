@@ -10,4 +10,5 @@ gateway:
   tlsIssuer: letsencrypt-gateway
 size: large
 smtp: {configured: true}
+identity: {theme: {name: acme, configMap: keycloak-theme-acme-1}}
 apps: {messages: true}

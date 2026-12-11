@@ -132,6 +132,21 @@ wrong client secret.
 First run: `gateway.tlsIssuer: letsencrypt-gateway-staging` proves the chain without
 spending rate limit; switch to `letsencrypt-gateway` and delete the `office-tls` Secret.
 
+## Login theme
+
+Keycloak's login pages can carry your own look. Package a
+[theme](https://www.keycloak.org/ui-customization/themes) as a JAR, put it in a ConfigMap
+in `office-identity` under the key `theme.jar` (1 MiB at most), and name both:
+
+```yaml
+identity:
+  theme: {name: acme, configMap: keycloak-theme-acme-1}
+```
+
+Keycloak reads it at start, so give a changed theme a new ConfigMap name; the restart is a
+minute without logins. A ConfigMap that does not exist keeps Keycloak from starting. To go
+back, remove `identity.theme` and pick the theme under **Realm settings → Themes**.
+
 ## Monitoring
 
 `monitoring.mode` in `cluster.yaml` (`docs/adr/0119`):

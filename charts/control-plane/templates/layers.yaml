@@ -6,6 +6,8 @@
 {{- $infraComponents := ternary (list "./cert-manager") (list) .Values.cluster.certManager.install }}
 {{- $platformComponents := list (printf "./overlays/%s" $profile) }}
 {{- if not .Values.smtp.configured }}{{ $platformComponents = append $platformComponents "./overlays/smtp-placeholder" }}{{ end }}
+{{- with .Values.identity.theme }}{{ if ne (empty .name) (empty .configMap) }}{{ fail "identity.theme needs both name and configMap" }}{{ end }}{{ end }}
+{{- if .Values.identity.theme.configMap }}{{ $platformComponents = append $platformComponents "./overlays/login-theme" }}{{ end }}
 {{- $monitoring := include "platform.monitoringMode" . }}
 {{- $monitoringComponents := list }}
 {{- if eq .Values.storageClass "longhorn" }}{{ $monitoringComponents = append $monitoringComponents "./longhorn" }}{{ end }}

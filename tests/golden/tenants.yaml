@@ -274,6 +274,7 @@ data:
     eventsExpiration: 86400
     failureFactor: 30
     internationalizationEnabled: true
+    loginTheme: acme
     loginWithEmailAllowed: true
     maxDeltaTimeSeconds: 43200
     maxFailureWaitSeconds: 900

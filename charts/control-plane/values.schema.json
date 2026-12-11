@@ -129,6 +129,29 @@
         }
       }
     },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "theme": {
+          "description": "The organisation's own login theme (docs/install.md, Login theme). Both keys or neither.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "description": "The theme's name inside the JAR; becomes the realm's login theme.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]*$"
+            },
+            "configMap": {
+              "description": "A ConfigMap in office-identity whose key `theme.jar` is the theme. Give a changed theme a new name: that is what restarts Keycloak.",
+              "type": "string",
+              "pattern": "^([a-z0-9]([a-z0-9.-]*[a-z0-9])?)?$"
+            }
+          }
+        }
+      }
+    },
     "smtp": {
       "type": "object",
       "additionalProperties": false,

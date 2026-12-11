@@ -17,6 +17,8 @@ data:
   GATEWAY_IP: "192.0.2.10"
   GATEWAY_CLASS: "eg"
   LB_ANNOTATIONS: "{\"metallb.universe.tf/loadBalancerIPs\":\"192.0.2.10\"}"
+  LOGIN_THEME: "acme"
+  LOGIN_THEME_CONFIGMAP: "keycloak-theme-acme-1"
   TLS_ISSUER: "letsencrypt-gateway"
   ACME_EMAIL: "ops@example.org"
   S3_MODE: "garage"
@@ -415,7 +417,7 @@ spec:
   wait: true
   sourceRef: {kind: GitRepository, name: office-config}
   path: ./platform
-  components: ["./overlays/size-large"]
+  components: ["./overlays/size-large","./overlays/login-theme"]
   dependsOn:
     - {name: infra}
   postBuild:

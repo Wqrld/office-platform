@@ -19,4 +19,5 @@ spec:
   values:
     domain: ${BASE_DOMAIN}
     objectStore: ${S3_MODE}
+    loginTheme: ${LOGIN_THEME}
     apps: ${TENANTS_JSON}

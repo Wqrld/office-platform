@@ -5,6 +5,9 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- `identity.theme: {name, configMap}` gives Keycloak your own login theme
+  (docs/install.md, Login theme).
+
 ## 2.6.5 — 2026-12-10
 
 - Calendars' header shows our own logo, in English (`apps/calendars/logo.svg`).
