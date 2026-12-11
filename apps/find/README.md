@@ -33,9 +33,18 @@ unconditionally, so the `services` M2M stays empty.
 
 ## Pins and forks
 
-Upstream chart `src/helm/find` pinned to commit `025e6d02ea08c46ef831a70f0ae1a41036c5a7c9`
+Upstream chart `src/helm/find` pinned to commit `bb2aa09693e11aa0158068de8794da34efd1c917`
 of `main` (`suitenumerique-find` in `source.yaml`); image
 `lasuite/find:main` pinned by digest in `release.yaml`. No fork.
+
+### The hold
+
+Both pins stay where they are (`updatecli/updatecli.d/find.yaml` has constant sources) until
+a Docs release can
+exchange tokens with Menshen ([docs#2920](https://github.com/suitenumerique/docs/issues/2920)).
+Newer Find only accepts those tokens on search (503 without Menshen) and verifies
+OpenSearch's certificate (needs `OPENSEARCH_CA_CERTS` for our CA). To lift it: deploy
+Menshen, set both, and restore that pipeline's sources from git.
 
 ### The one departure from adr/0104
 

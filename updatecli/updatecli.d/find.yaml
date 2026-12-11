@@ -7,22 +7,20 @@
 # change rather than two that can half-land.
 name: "La Suite Find"
 
+# HELD (apps/find/README.md, The hold): both sources are constants, so a run changes nothing.
+# To lift it, restore the `git ls-remote` and `dockerdigest` sources from git.
 sources:
   commit:
-    name: "HEAD of find/main"
-    # Not `gitbranch`: that returns a branch NAME (the newest one), not a commit.
+    name: "held find commit"
     kind: shell
     spec:
-      command: git ls-remote https://github.com/suitenumerique/find refs/heads/main | cut -f1
+      command: echo bb2aa09693e11aa0158068de8794da34efd1c917
 
   digest:
-    name: "digest of lasuite/find:main"
-    kind: dockerdigest
+    name: "held lasuite/find digest"
+    kind: shell
     spec:
-      image: "lasuite/find"
-      tag: main
-    transformers:
-      - trimprefix: "main@"  # dockerdigest returns `<tag>@sha256:…`
+      command: echo sha256:8984e29eb115ecbd7c669793fe33195e3e41ab01dc1edd9d377dcbc3f0de781e
 
 targets:
   chart:

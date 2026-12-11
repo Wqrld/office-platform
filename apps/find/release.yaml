@@ -15,8 +15,8 @@ spec:
       sourceRef: {kind: GitRepository, name: suitenumerique-find, namespace: flux-system}
       # Not Revision: it appends the commit to the chart version, which becomes the migrate
       # Job's name (`find-backend-migrate-0.0.4_025e6d02ea08`) and the API server rejects it.
-      # So a commit bump alone triggers no upgrade; updatecli.d/find.yaml moves the commit
-      # and the digest below together, and the digest is in this spec.
+      # So a commit bump alone triggers no upgrade: move the commit and the digest below
+      # together; the digest is in this spec.
       reconcileStrategy: ChartVersion
   install:
     disableWaitForJobs: true
@@ -25,12 +25,12 @@ spec:
     remediation:
       retries: 0
   # The chart concatenates `repository:tag`, so the digest pin goes here. Nothing enforces
-  # that it matches the GitRepository commit.
+  # that it matches the GitRepository commit. HELD, with that commit (README.md, The hold).
   postRenderers:
     - kustomize:
         images:
           - name: lasuite/find
-            digest: sha256:c3d24b220c7eb306c46ed504d367f6cdda8d2e4cc2170bdfd78401f49dffd066
+            digest: sha256:8984e29eb115ecbd7c669793fe33195e3e41ab01dc1edd9d377dcbc3f0de781e
   valuesFrom: [{kind: ConfigMap, name: find-sizes, valuesKey: "${SIZE}"}]
   values:
     image:

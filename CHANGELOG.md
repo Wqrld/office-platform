@@ -5,6 +5,11 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Fix: full-text search works again. Find is back on its pre-November build and held there:
+  newer builds need Menshen, which no Docs release supports yet (apps/find/README.md,
+  The hold). A cluster that ran 2.6–2.7 must first reverse Find's database migrations, and
+  should reindex Docs afterwards (`docs/reindex-docs.yaml`).
+
 ## 2.7.0 — 2026-12-11
 
 - `identity.theme: {name, configMap}` gives Keycloak your own login theme
