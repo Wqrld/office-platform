@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.7.0 — 2026-12-11
+
 - `identity.theme: {name, configMap}` gives Keycloak your own login theme
   (docs/install.md, Login theme).
 
