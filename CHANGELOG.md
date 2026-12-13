@@ -5,6 +5,12 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Faster app releases: `reconcile.retryInterval` is 20s (was 2m), so an app blocked on its
+  dependencies retries soon after they are ready. Forms' worker becomes ready after its first
+  successful ping (5s checks, then a file check) instead of after a 30s delay.
+- Tests: `binding.py` fails on a pod with a duplicate volume or mount path, and on a Celery
+  worker whose probe pings a node other than its `-n`.
+
 ## 2.8.2 — 2026-12-13
 
 - Fix: Forms' Celery worker never became ready: its ping named a node the chart's probe does not.

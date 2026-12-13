@@ -67,3 +67,29 @@ def test_install_file():
     assert v["cluster"]["loadBalancer"] == {"kind": "metallb", "install": True, "pool": ["10.0.0.5/32"]}
     assert v["source"] == {"url": "https://git.example/x", "secretRef": "key"}
     assert "secretRef" not in render.install_file(env | {"SOURCE_SECRET": ""})[1]["spec"]
+
+
+# ---------------------------------------------------------------- binding.check_pods
+
+def _pod(volumes=(), mounts=(), args=(), probe=None):
+    c = {"name": "w", "args": list(args), "volumeMounts": [{"name": "v", "mountPath": m} for m in mounts]}
+    if probe:
+        c["livenessProbe"] = {"exec": {"command": ["/bin/sh", "-c", probe]}}
+    return [{"kind": "Deployment", "metadata": {"name": "w"},
+             "spec": {"template": {"spec": {"volumes": [{"name": v} for v in volumes], "containers": [c]}}}}]
+
+
+def test_check_pods_duplicate_volume_and_mount():
+    import binding
+    assert binding.check_pods("a", _pod(volumes=["tmp"], mounts=["/tmp"])) == []
+    assert "volume 'tmp' more than once" in binding.check_pods("a", _pod(volumes=["tmp", "tmp"]))[0]
+    assert "'/tmp' is mounted more than once" in binding.check_pods("a", _pod(mounts=["/tmp", "/tmp"]))[0]
+
+
+def test_check_pods_probe_pings_the_workers_node():
+    import binding
+    args = ["celery", "worker", "-n", "forms-default@%h"]
+    ok = "celery inspect ping -d forms-default@$HOSTNAME"
+    assert binding.check_pods("a", _pod(args=args, probe=ok)) == []
+    bad = binding.check_pods("a", _pod(args=args, probe=ok.replace("forms-default", "forms-celery")))
+    assert len(bad) == 1 and "never answers" in bad[0]

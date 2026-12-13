@@ -87,7 +87,7 @@ Each of these is said here once. A release file states the value and, at most, p
 - **Jobs with a stable name are hooks** (`helm.sh/hook` with `before-hook-creation`). A
   Job's `spec.template` is immutable, and a name with no chart version in it collides with
   the previous Job until its TTL collects it: `field is immutable` on upgrade.
-- **Celery workers: no readiness probe, liveness every 5 minutes** (Docs, Messages). Each
+- **Celery workers: liveness every 5 minutes, readiness only until the first ping** (Docs, Messages; Forms sets readiness itself). Each
   probe is a full Django import, 1-1.5 s; at the chart's 10 s period that was 200-310m of
   CPU per worker. No Service selects a worker, so readiness means nothing. The chart has
   no value for the liveness period, so a `postRenderers` patch sets `periodSeconds: 300`.

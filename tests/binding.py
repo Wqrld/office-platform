@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -20,6 +21,34 @@ import render  # noqa: E402
 
 # Two of these selecting the same pods is the failure: two PDBs on one workload hang a drain.
 SURROUND_OWNED = {"PodDisruptionBudget", "ServiceMonitor", "HorizontalPodAutoscaler", "NetworkPolicy"}
+
+
+PING_TARGET = re.compile(r"-d\s+([^\s@]+)@")
+
+
+def check_pods(app: str, objects: list[dict]) -> list[str]:
+    """What the API server or the kubelet refuses, or a probe that can never pass."""
+    problems: list[str] = []
+    for obj, spec, _ in render.pod_specs(objects):
+        who = f"{app}: {obj['kind']}/{obj['metadata']['name']}"
+        names = [v["name"] for v in spec.get("volumes") or []]
+        for n in sorted({n for n in names if names.count(n) > 1}):
+            problems.append(f"{who} declares volume {n!r} more than once")
+        for c in spec.get("containers") or []:
+            paths = [m["mountPath"] for m in c.get("volumeMounts") or []]
+            for pth in sorted({x for x in paths if paths.count(x) > 1}):
+                problems.append(f"{who}, container {c['name']}: {pth!r} is mounted more than once")
+            args = [str(a) for a in (c.get("command") or []) + (c.get("args") or [])]
+            if "-n" not in args[:-1]:
+                continue
+            node = args[args.index("-n") + 1].split("@")[0]
+            for kind in ("livenessProbe", "readinessProbe", "startupProbe"):
+                cmd = " ".join((c.get(kind) or {}).get("exec", {}).get("command") or [])
+                for target in PING_TARGET.findall(cmd):
+                    if target != node:
+                        problems.append(f"{who}, container {c['name']}: {kind} pings node {target!r}, "
+                                        f"but the worker is started as {node!r} (-n), so it never answers")
+    return problems
 
 
 def check_app(app: str, srcs: dict) -> list[str]:
@@ -51,6 +80,8 @@ def check_app(app: str, srcs: dict) -> list[str]:
                 elif p is not None and p not in services[n]:
                     have = sorted(services[n]) or "no ports at all"
                     problems.append(f"{app}: HTTPRoute/{route} routes to {n}:{p}, but that Service exposes {have}")
+
+    problems += check_pods(app, upstream + surround)
 
     for d in upstream:
         k = d.get("kind")

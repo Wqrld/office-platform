@@ -17,16 +17,24 @@ backend:
         requests: {cpu: 25m, memory: 256Mi}
         limits: {memory: 768Mi}
       # The node is the chart's own name for its ping probes (forms-<worker>@host). No Service
-      # selects a worker, so readiness is the liveness probe, every 5 minutes (apps/README.md).
+      # selects a worker, so readiness pings until the first success, liveness every 5 minutes (apps/README.md).
       probes:
-        liveness: &ping
+        liveness:
           exec:
             command: ["/bin/sh", "-c", "celery -A forms_project.celery_app inspect ping -d forms-default@$HOSTNAME"]
           initialDelaySeconds: 30
           periodSeconds: 300
           timeoutSeconds: 30
           failureThreshold: 3
-        readiness: *ping
+        # Readiness is the same ping until it first succeeds, then a file check: fast to roll out,
+        # and none of the CPU a repeated ping costs (apps/README.md). Liveness keeps watching.
+        readiness:
+          exec:
+            command: ["/bin/sh", "-c", "[ -e /tmp/.ready ] || { celery -A forms_project.celery_app inspect ping -d forms-default@$HOSTNAME && touch /tmp/.ready; }"]
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 10
+          failureThreshold: 3
   # Beat is a clock: the chart renders one replica, Recreate, at every size.
   celeryBeat:
     resources:

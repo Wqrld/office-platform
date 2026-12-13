@@ -181,7 +181,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true
@@ -201,7 +201,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true
@@ -221,7 +221,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true
@@ -241,7 +241,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true
@@ -263,7 +263,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true
@@ -283,7 +283,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true
@@ -303,7 +303,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true
@@ -323,7 +323,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true
@@ -343,7 +343,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true
@@ -390,7 +390,7 @@ metadata:
   annotations: {helm.sh/resource-policy: keep}
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true
@@ -408,7 +408,7 @@ metadata:
   annotations: {helm.sh/resource-policy: keep}
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true
@@ -429,7 +429,7 @@ metadata:
   annotations: {helm.sh/resource-policy: keep}
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true
@@ -450,7 +450,7 @@ metadata:
   annotations: {helm.sh/resource-policy: keep}
 spec:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
   prune: true
   wait: true

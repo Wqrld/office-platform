@@ -41,5 +41,5 @@ source:
   secretRef: ""                   # a Flux git Secret for a private repository
 reconcile:
   interval: 30m
-  retryInterval: 2m
+  retryInterval: 20s
   timeout: 10m
