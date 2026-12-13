@@ -1,0 +1,37 @@
+# Forms at `small`.
+backend:
+  replicas: 1
+  resources:
+    requests: {cpu: 50m, memory: 448Mi}
+    limits: {memory: 1Gi}
+  # THE WHOLE LIST ENTRY, in every size file: `celeryWorkers` is a list, and Helm merges
+  # lists by replacement, so a file that set only `resources` would drop `probes` — which
+  # the template dereferences with no nil guard — and fail the render.
+  celeryWorkers:
+    - name: default
+      replicas: 1
+      command: []
+      args: ["celery", "-A", "forms_project.celery_app", "worker", "-l", "INFO",
+             "-n", "forms@%h", "-Q", "celery,mail", "--concurrency", "1"]
+      resources:
+        requests: {cpu: 25m, memory: 256Mi}
+        limits: {memory: 768Mi}
+      # No readiness: no Service selects a worker, and each ping costs ~1s CPU.
+      probes:
+        liveness:
+          exec:
+            command: ["/bin/sh", "-c", "celery -A forms_project.celery_app inspect ping -d forms@$HOSTNAME"]
+          initialDelaySeconds: 30
+          periodSeconds: 300
+          timeoutSeconds: 30
+          failureThreshold: 3
+  # Beat is a clock: the chart renders one replica, Recreate, at every size.
+  celeryBeat:
+    resources:
+      requests: {cpu: 10m, memory: 128Mi}
+      limits: {memory: 384Mi}
+frontend:
+  replicas: 1
+  resources:
+    requests: {cpu: 25m, memory: 96Mi}
+    limits: {memory: 384Mi}

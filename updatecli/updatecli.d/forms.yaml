@@ -1,0 +1,44 @@
+# Forms: one commit of the fork's `main` pins the chart AND both images, like Projects. Every
+# push to main publishes ghcr.io/wqrld/forms-{backend,frontend}:sha-<first 7 of the commit>
+# (.github/workflows/images.yml, `type=sha`), so the image tag is the same commit, cut short.
+# `latest` is not an option: policy/config/pins.rego denies it.
+name: "Forms"
+
+sources:
+  commit:
+    name: "latest Forms main commit"
+    kind: gitbranch
+    spec:
+      url: "https://github.com/Wqrld/forms"
+      branch: main
+
+  image:
+    name: "latest Forms main commit, as an image tag"
+    kind: gitbranch
+    spec:
+      url: "https://github.com/Wqrld/forms"
+      branch: main
+    transformers:
+      - findsubmatch: {pattern: '^(.{7})', captureindex: 1}
+      - addprefix: "sha-"
+
+targets:
+  chart:
+    name: "GitRepository commit"
+    kind: file
+    sourceid: commit
+    spec:
+      file: "apps/forms/source.yaml"
+      matchpattern: '(url: https://github\.com/Wqrld/forms\n  ref: \{commit: )[0-9a-f]{40}\}'
+      replacepattern: '${1}{{ source "commit" }}}'
+
+  # Two tags in release.yaml, the backend's and the frontend's: one pattern, because they
+  # must never hold different values.
+  images:
+    name: "workload image tags"
+    kind: file
+    sourceid: image
+    spec:
+      file: "apps/forms/release.yaml"
+      matchpattern: 'tag: sha-[0-9a-f]{7}'
+      replacepattern: 'tag: {{ source "image" }}'

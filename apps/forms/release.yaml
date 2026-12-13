@@ -1,0 +1,126 @@
+# Forms — release 2 of 3: the application, from the in-tree chart at the fork's main
+# commit (adr/0104; README.md, Pins and forks). Conventions: apps/README.md.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: forms
+  namespace: office-forms
+spec:
+  interval: 30m
+  dependsOn:
+    - {name: forms-deps}
+  chart:
+    spec:
+      chart: src/helm/forms
+      sourceRef: {kind: GitRepository, name: wqrld-forms, namespace: flux-system}
+      reconcileStrategy: Revision
+  install:
+    disableWaitForJobs: true
+  upgrade:
+    disableWaitForJobs: true
+    remediation:
+      retries: 0
+  # The chart has no `envFrom`. THE NAME SELECTOR IS THE SECURITY BOUNDARY: `forms-backend.*`
+  # selects the backend's workloads and not `forms-frontend` (apps/README.md, Conventions).
+  # No CronJob target: the chart's `cronjobs` is empty (periodic tasks run in Celery beat).
+  postRenderers:
+    - kustomize:
+        patches:
+          - target: {kind: "Deployment|Job", name: "forms-backend.*"}
+            patch: |
+              - op: add
+                path: /spec/template/spec/containers/0/envFrom
+                value:
+                  - {secretRef: {name: forms-postgres}}
+                  - {secretRef: {name: forms-cache}}
+                  - {secretRef: {name: forms-s3}}
+                  - {secretRef: {name: forms-oidc}}
+                  - {secretRef: {name: forms-django}}
+                  - {secretRef: {name: forms-smtp}}
+  valuesFrom: [{kind: ConfigMap, name: forms-sizes, valuesKey: "${SIZE}"}]
+  values:
+    image:
+      repository: ghcr.io/wqrld/forms-backend
+      tag: sha-c7ee90c
+
+    ingress: {enabled: false}
+    ingressRespond: {enabled: false}
+    ingressAdmin: {enabled: false}
+
+    backend:
+      pdb: {enabled: false}
+      securityContext: &restricted
+        allowPrivilegeEscalation: false
+        capabilities: {drop: ["ALL"]}
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      persistence: &tmp {tmp: {type: emptyDir, mountPath: /tmp}}
+
+      envVars:
+        DJANGO_SETTINGS_MODULE: forms_project.settings
+        DJANGO_CONFIGURATION: Production
+        # gunicorn 25's control socket defaults to $HOME/.gunicorn (apps/drive/release.yaml).
+        GUNICORN_CMD_ARGS: --no-control-socket
+        DJANGO_ALLOWED_HOSTS: forms.${BASE_DOMAIN}
+        DJANGO_CSRF_TRUSTED_ORIGINS: https://forms.${BASE_DOMAIN}
+        DJANGO_SUPERUSER_EMAIL: admin@${BASE_DOMAIN}
+        DJANGO_EMAIL_BRAND_NAME: Office
+        DJANGO_EMAIL_URL_APP: https://forms.${BASE_DOMAIN}
+        DJANGO_LANGUAGE_CODE: nl-nl
+        # One proxy in front: the Gateway. The respond endpoint's per-IP throttles read
+        # X-Forwarded-For this many entries deep.
+        DJANGO_NUM_PROXIES: "1"
+
+        LOGIN_REDIRECT_URL: https://forms.${BASE_DOMAIN}
+        LOGIN_REDIRECT_URL_FAILURE: https://forms.${BASE_DOMAIN}
+        LOGOUT_REDIRECT_URL: https://forms.${BASE_DOMAIN}
+        OIDC_REDIRECT_ALLOWED_HOSTS: forms.${BASE_DOMAIN}
+
+        AWS_S3_SIGNATURE_VERSION: s3v4
+
+        # The built-in switcher is compiled to the French government's; ours comes in
+        # through FRONTEND_JS_URL (apps/README.md, The switcher). Drive sync stays off:
+        # DRIVE_INTEGRATION_ENABLED is unset (README.md, Known gaps).
+        FRONTEND_HIDE_GAUFRE: "true"
+        FRONTEND_SILENT_LOGIN_ENABLED: "true"
+        FRONTEND_JS_URL: https://forms.${BASE_DOMAIN}/custom/switcher.js
+
+        SPECTACULAR_SETTINGS_ENABLE_DJANGO_DEPLOY_CHECK: "false"
+
+      # USERNAME_FIELD is `admin_email`, which upstream's `--email` does not set; same
+      # script as Drive, so the admin and the OIDC identity are one account.
+      createsuperuser:
+        enabled: true
+        command:
+          - /bin/sh
+          - -c
+          - |
+            python manage.py shell <<'PY'
+            import os
+            from django.contrib.auth import get_user_model
+
+            User = get_user_model()
+            email = os.environ["DJANGO_SUPERUSER_EMAIL"]
+
+            user = User.objects.filter(admin_email=email).first() or User(
+                admin_email=email, language="nl-nl"
+            )
+            user.email = email
+            user.is_active = True
+            user.is_staff = True
+            user.is_superuser = True
+            user.set_password(os.environ["DJANGO_SUPERUSER_PASSWORD"])
+            user.save()
+            print("superuser ready:", email)
+            PY
+
+      # `celeryWorkers` is in sizes/: a list, restated whole per size (apps/README.md, Sizing).
+      celeryBeat:
+        enabled: true
+
+    frontend:
+      image: {repository: ghcr.io/wqrld/forms-frontend, tag: sha-c7ee90c}
+      pdb: {enabled: false}
+      securityContext: *restricted
+      persistence: *tmp              # nginx's pid and temp paths

@@ -1,0 +1,13 @@
+# Forms. Chart lives in-tree at src/helm/forms of the fork's `main`, and the same commit
+# publishes ghcr.io/wqrld/forms-{backend,frontend}:sha-<7 chars>, so ONE commit pins chart and
+# both images (README.md, Pins and forks). updatecli follows `main`.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata: {name: wqrld-forms, namespace: flux-system}
+spec:
+  interval: 24h
+  url: https://github.com/Wqrld/forms
+  ref: {commit: c7ee90c9e1e390e445d8b0513ec3f6d9eca1f2d8}
+  ignore: |
+    /*
+    !/src/helm

@@ -1,0 +1,31 @@
+# Forms — release 1 of 3: what it needs before it starts. Conventions: apps/README.md.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata: {name: forms-deps, namespace: office-forms}
+spec:
+  interval: 30m
+  chartRef: {kind: HelmChart, name: platform-deps, namespace: flux-system}
+  values:
+    app: forms
+    env: lasuite
+    baseDomain: ${BASE_DOMAIN}
+
+    postgres: {enabled: true}
+
+    cache: {enabled: true, uses: [cache, broker]}
+
+    # Exports only: respondents upload no files, so no publicEndpoint (no browser presign).
+    objectstore:
+      enabled: true
+      mode: ${S3_MODE}
+      quota: {maxSize: 10Gi}
+
+    oidc: {enabled: true}
+
+    # Same DJANGO_EMAIL_* spelling as Docs and Drive.
+    smtp: {enabled: true}
+
+    generated:
+      forms-django:
+        - {env: DJANGO_SECRET_KEY, draw: secretkey, generator: office-token-50}
+        - {env: DJANGO_SUPERUSER_PASSWORD, draw: superuser}

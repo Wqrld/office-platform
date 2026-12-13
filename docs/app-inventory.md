@@ -38,6 +38,7 @@ These are why `dependsOn` and the egress graph matter. Read as "row depends on c
 | grist | ● | | | ● | | |
 | calendars | ● | | | | | |
 | projects | ● | | | | | |
+| forms | ● | | | | | |
 | find | ● | | | | ● | |
 | element | ● | | | | | |
 
@@ -95,6 +96,12 @@ the UI's writes go over the socket, so `/socket.io` is a websocket route or the 
 saving. Upstream links avatars straight to the bucket; the fork's `S3_PROXY_PUBLIC_FILES`
 streams them through the server instead, so the bucket stays private. No chart upstream —
 ours is Docs' cut down to one workload.
+
+### forms
+
+Drive's shape and Drive's spellings (`env: lasuite`), so nothing new in the profiles. The
+bucket holds exports only. The frontend's gaufre is compiled to the French government's, so
+it gets Drive's switcher button (`apps/forms/README.md`). Drive sync is off.
 
 ### messages
 

@@ -121,6 +121,17 @@ projects:
   bucket: true
   oidc: {shape: login, redirect: /oidc-callback, description: "Projects — borden, lijsten en kaarten voor projectbeheer"}
 
+# Drive's sibling: same Django chart family. Drive sync is off (apps/forms/README.md, Known
+# gaps), so it needs no Menshen and no `with:`. The icon is served by the surround.
+forms:
+  default: true
+  hosts: [forms]
+  switcher: {name: Forms, logo: /custom/icon-forms.svg, maturity: alpha}
+  postgres: {}
+  cache: [cache, broker]
+  bucket: true
+  oidc: {description: Forms — formulieren maken en verzamelen}
+
 # Off by default: it needs port 25 open both ways and a PTR (apps/messages/README.md, Mail
 # DNS). `mx.` is an A record, never HTTPS, so not a host here.
 messages:

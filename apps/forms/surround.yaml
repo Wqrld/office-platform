@@ -1,0 +1,36 @@
+# Forms — release 3 of 3: the surround, with the static-file server for the switcher.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata: {name: forms-platform, namespace: office-forms}
+spec:
+  interval: 30m
+  dependsOn: [{name: forms}]
+  chartRef: {kind: HelmChart, name: platform-app, namespace: flux-system}
+  valuesFrom: [{kind: ConfigMap, name: forms-sizes, valuesKey: "platform-${SIZE}"}]
+  values:
+    app: forms
+    baseDomain: ${BASE_DOMAIN}
+
+    routes:
+      # The SPA, including the public respond pages under /f.
+      - backend: {name: forms-frontend, port: 80}
+        paths: [/]
+
+      - name: api
+        backend: {name: forms-backend, port: 80}
+        # /external_api is the token-authenticated API; /static is whitenoise (admin CSS).
+        paths: [/api, /external_api, /admin, /static]
+        requestBuffer: 25Mi
+        timeout: 300s
+
+    # switcher.js, the button the frontend's own gaufre would draw (apps/README.md, The
+    # switcher), gaufre.js behind it, and our icon.
+    staticFiles: {enabled: true, filesConfigMap: forms-switcher}
+
+    networkPolicy:
+      egress:
+        - {datastore: postgres}
+        - {datastore: cache}
+        - {datastore: objectstore}
+        - {identity: true}
+        - {external: true, port: 443}
