@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.8.2 — 2026-12-13
+
 - Fix: Forms' Celery worker never became ready: its ping named a node the chart's probe does not.
 
 ## 2.8.1 — 2026-12-13
