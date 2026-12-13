@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.8.3 — 2026-12-13
+
 - Faster app releases: `reconcile.retryInterval` is 20s (was 2m), so an app blocked on its
   dependencies retries soon after they are ready. Forms' worker becomes ready after its first
   successful ping (5s checks, then a file check) instead of after a 30s delay.
