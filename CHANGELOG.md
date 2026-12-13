@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Fix: Forms' migrate Job failed to install (duplicate `/tmp` volume): the chart mounts its own.
+
 ## 2.8.0 — 2026-12-13
 
 - New app: Forms (`apps/forms/`), on by default, in the switcher with an icon of its own. Chart
