@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Fix: Forms' Celery worker never became ready: its ping named a node the chart's probe does not.
+
 ## 2.8.1 — 2026-12-13
 
 - Fix: Forms' migrate Job failed to install (duplicate `/tmp` volume): the chart mounts its own.

@@ -13,19 +13,21 @@ backend:
       replicas: 2
       command: []
       args: ["celery", "-A", "forms_project.celery_app", "worker", "-l", "INFO",
-             "-n", "forms@%h", "-Q", "celery,mail", "--concurrency", "2"]
+             "-n", "forms-default@%h", "-Q", "celery,mail", "--concurrency", "2"]
       resources:
         requests: {cpu: 250m, memory: 768Mi}
         limits: {memory: 2Gi}
-      # No readiness: no Service selects a worker, and each ping costs ~1s CPU.
+      # The node is the chart's own name for its ping probes (forms-<worker>@host). No Service
+      # selects a worker, so readiness is the liveness probe, every 5 minutes (apps/README.md).
       probes:
-        liveness:
+        liveness: &ping
           exec:
-            command: ["/bin/sh", "-c", "celery -A forms_project.celery_app inspect ping -d forms@$HOSTNAME"]
+            command: ["/bin/sh", "-c", "celery -A forms_project.celery_app inspect ping -d forms-default@$HOSTNAME"]
           initialDelaySeconds: 30
           periodSeconds: 300
           timeoutSeconds: 30
           failureThreshold: 3
+        readiness: *ping
   # Beat is a clock: the chart renders one replica, Recreate, at every size.
   celeryBeat:
     resources:
