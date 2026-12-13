@@ -88,6 +88,7 @@
   // is no header at all. Anything unmatched falls back to a fixed button.
   var MOUNTS = {
     drive: [".c__left-panel__footer__drive", "[class*='header__right']", "[class*='__header'] > *:last-child"],
+    forms: ["[class*='header__right']", "[class*='__header'] > *:last-child"],
     meet: ["nav > div"],
   }[location.hostname.split(".")[0]] || [];
 

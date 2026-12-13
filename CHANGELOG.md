@@ -5,6 +5,10 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- New app: Forms (`apps/forms/`), on by default, in the switcher with an icon of its own. Chart
+  and images follow the fork's `main` by commit (`sha-<7>`), bumped by updatecli. Its Drive
+  sync is off.
+
 ## 2.7.1 — 2026-12-11
 
 - Fix: full-text search works again. Find is back on its pre-November build and held there:

@@ -28,6 +28,7 @@ versioned, tested release you install with one command.
 | 🎥 | **Meet** | Video calls on LiveKit, with transcripts written into Docs |
 | ✉️ | **Messages** | Shared and personal mailboxes with a collaborative inbox (optional, needs port 25) |
 | 🗂️ | **Projects** | Boards, lists and cards for project management, with live collaboration |
+| 📋 | **Forms** | Forms and surveys with a public respond page, answers collected and exported (early: alpha) |
 
 One login (Keycloak, OIDC) for all of them and one app switcher across them. Each app is a
 single switch in your config, so you can run the whole suite or only Docs and Drive.
