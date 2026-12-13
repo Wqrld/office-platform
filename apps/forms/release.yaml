@@ -41,7 +41,7 @@ spec:
   values:
     image:
       repository: ghcr.io/wqrld/forms-backend
-      tag: sha-c7ee90c
+      tag: sha-b25e206
 
     ingress: {enabled: false}
     ingressRespond: {enabled: false}
@@ -80,12 +80,8 @@ spec:
 
         AWS_S3_SIGNATURE_VERSION: s3v4
 
-        # The built-in switcher is compiled to the French government's; ours comes in
-        # through FRONTEND_JS_URL (apps/README.md, The switcher). Drive sync stays off:
-        # DRIVE_INTEGRATION_ENABLED is unset (README.md, Known gaps).
-        FRONTEND_HIDE_GAUFRE: "true"
+        # Drive sync stays off: DRIVE_INTEGRATION_ENABLED is unset (README.md, Known gaps).
         FRONTEND_SILENT_LOGIN_ENABLED: "true"
-        FRONTEND_JS_URL: https://forms.${BASE_DOMAIN}/custom/switcher.js
 
         SPECTACULAR_SETTINGS_ENABLE_DJANGO_DEPLOY_CHECK: "false"
 
@@ -116,11 +112,22 @@ spec:
             print("superuser ready:", email)
             PY
 
+      # THE GAUFRE: hidden unless `waffle` is set (README.md, Gotchas). Both URLs are our own
+      # origin's, served by the surround's staticFiles (apps/README.md, The switcher).
+      themeCustomization:
+        enabled: true
+        file_content:
+          waffle:
+            label: Office
+            showMoreLimit: 9
+            widgetPath: https://forms.${BASE_DOMAIN}/custom/gaufre.js
+            apiUrl: https://forms.${BASE_DOMAIN}/custom/services.json
+
       # `celeryWorkers` is in sizes/: a list, restated whole per size (apps/README.md, Sizing).
       celeryBeat:
         enabled: true
 
     frontend:
-      image: {repository: ghcr.io/wqrld/forms-frontend, tag: sha-c7ee90c}
+      image: {repository: ghcr.io/wqrld/forms-frontend, tag: sha-b25e206}
       pdb: {enabled: false}
       securityContext: *restricted

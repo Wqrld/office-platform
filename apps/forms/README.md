@@ -35,10 +35,10 @@ and the same address is the OIDC identity.
 
 ## Gotchas
 
-- **The switcher is Drive's way.** The frontend's gaufre is compiled to the French
-  government's service list, so `FRONTEND_HIDE_GAUFRE` hides it and `FRONTEND_JS_URL` loads
-  `/custom/switcher.js`, which mounts our button (`apps/switcher.js`, `MOUNTS.forms`) —
-  check the selector after a frontend bump. The icon is `icon-forms.svg`, served beside it.
+- **The switcher is Docs' way.** The frontend's gaufre renders only when the theme file has a
+  `waffle` key (`backend.themeCustomization`, as in `apps/docs/README.md`, The waffle); its
+  widget and service list are our own origin's `/custom/gaufre.js` and `/custom/services.json`.
+  The icon is `icon-forms.svg`, served beside them.
 - **`DJANGO_NUM_PROXIES` is 1**: the respond endpoint's per-IP throttles read that many
   `X-Forwarded-For` entries, and the Gateway is the one proxy.
 - **`/f` needs no route of its own.** The chart's `ingressRespond` exists to set framing

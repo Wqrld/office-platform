@@ -8,6 +8,9 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 - Faster app releases: `reconcile.retryInterval` is 20s (was 2m), so an app blocked on its
   dependencies retries soon after they are ready. Forms' worker becomes ready after its first
   successful ping (5s checks, then a file check) instead of after a 30s delay.
+- Forms: pinned to `b25e206`, which can configure the gaufre. It now uses the native switcher
+  through `themeCustomization.waffle`, as Docs does; `FRONTEND_JS_URL` and `switcher.js` are
+  gone for Forms.
 - Tests: `binding.py` fails on a pod with a duplicate volume or mount path, and on a Celery
   worker whose probe pings a node other than its `-n`.
 

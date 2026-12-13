@@ -22,10 +22,10 @@ configMapGenerator:
       disableNameSuffixHash: true
       labels: {reconcile.fluxcd.io/watch: Enabled}
 
-  # Served by the surround: the switcher scripts (apps/README.md, The switcher) and our icon.
+  # Served by the surround: the gaufre widget (apps/README.md, The switcher) and our icon.
   - name: forms-switcher
     namespace: office-forms
-    files: [../switcher.js, ../gaufre.js, icon-forms.svg]
+    files: [../gaufre.js, icon-forms.svg]
     options:
       disableNameSuffixHash: true
       annotations:

@@ -23,8 +23,8 @@ spec:
         requestBuffer: 25Mi
         timeout: 300s
 
-    # switcher.js, the button the frontend's own gaufre would draw (apps/README.md, The
-    # switcher), gaufre.js behind it, and our icon.
+    # gaufre.js, the widget the frontend's own gaufre loads (apps/README.md, The switcher),
+    # and our icon.
     staticFiles: {enabled: true, filesConfigMap: forms-switcher}
 
     networkPolicy:
