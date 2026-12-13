@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.8.0 — 2026-12-13
+
 - New app: Forms (`apps/forms/`), on by default, in the switcher with an icon of its own. Chart
   and images follow the fork's `main` by commit (`sha-<7>`), bumped by updatecli. Its Drive
   sync is off.
