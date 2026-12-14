@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.9.3 — 2026-12-14
+
 - Dictaphone: the right name for the SSL-redirect switch (`SECURE_SSL_REDIRECT`), so its extractor workers are not redirected to :443.
 
 ## 2.9.2 — 2026-12-14
