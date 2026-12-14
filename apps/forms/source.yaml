@@ -7,7 +7,7 @@ metadata: {name: wqrld-forms, namespace: flux-system}
 spec:
   interval: 24h
   url: https://github.com/Wqrld/forms
-  ref: {commit: b25e206bab5a80105b5fedf5f989f21fc169213c}
+  ref: {commit: e8ba29efc43f32f2d014ebef845af99ca8d01c54}
   ignore: |
     /*
     !/src/helm

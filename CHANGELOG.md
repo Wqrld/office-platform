@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Upstream bumps (updatecli): Meet 1.41.0, LiveKit 1.14.0, Collabora chart 1.3.9 / CODE 26.04.6.2.1, Forms `e8ba29e`, kube-prometheus-stack 96.2.1, blackbox 12.1.1, cloudnative-pg 0.29.1→0.30.0, garage-operator 0.9.9, Valkey 1.1.1. Forms' updatecli source now uses `git ls-remote` (`gitbranch` returns the branch name, not the commit).
+
 ## 2.9.10 — 2026-12-14
 
 - Dictaphone: Celery's result backend (`results` on the cache, profile key `CELERY_RESULT_BACKEND`). Its default pointed at a host `redis` that does not exist, so every task from the web pod failed and validated recordings were never transcribed.

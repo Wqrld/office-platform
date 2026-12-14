@@ -41,7 +41,7 @@ spec:
   values:
     image:
       repository: ghcr.io/wqrld/forms-backend
-      tag: sha-b25e206
+      tag: sha-e8ba29e
 
     ingress: {enabled: false}
     ingressRespond: {enabled: false}
@@ -128,6 +128,6 @@ spec:
         enabled: true
 
     frontend:
-      image: {repository: ghcr.io/wqrld/forms-frontend, tag: sha-b25e206}
+      image: {repository: ghcr.io/wqrld/forms-frontend, tag: sha-e8ba29e}
       pdb: {enabled: false}
       securityContext: *restricted

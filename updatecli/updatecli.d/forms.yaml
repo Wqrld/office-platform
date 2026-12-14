@@ -7,19 +7,16 @@ name: "Forms"
 sources:
   commit:
     name: "latest Forms main commit"
-    kind: gitbranch
+    kind: shell
     spec:
-      url: "https://github.com/Wqrld/forms"
-      branch: main
+      command: git ls-remote https://github.com/Wqrld/forms refs/heads/main | cut -f1
 
   image:
     name: "latest Forms main commit, as an image tag"
-    kind: gitbranch
+    kind: shell
     spec:
-      url: "https://github.com/Wqrld/forms"
-      branch: main
+      command: git ls-remote https://github.com/Wqrld/forms refs/heads/main | cut -c1-7
     transformers:
-      - findsubmatch: {pattern: '^(.{7})', captureindex: 1}
       - addprefix: "sha-"
 
 targets:
