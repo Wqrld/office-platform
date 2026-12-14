@@ -1,5 +1,5 @@
 # Every application the platform knows, including the ones off by default — today that is
-# Messages, which needs port 25 open both ways and so is no default (apps/messages/README.md).
+# Messages (port 25 open both ways) and Dictaphone, which are no default (apps/messages/README.md).
 # cluster-default's other choices, so the build, kubeconform and dns checks cover every app
 # directory under apps/ on at least one cluster.
 domain: example.org
@@ -11,4 +11,4 @@ gateway:
 size: large
 smtp: {configured: true}
 identity: {theme: {name: acme, configMap: keycloak-theme-acme-1}}
-apps: {messages: true}
+apps: {messages: true, dictaphone: true}

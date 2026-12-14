@@ -102,6 +102,33 @@ data:
       standardFlowEnabled: true
       webOrigins:
       - https://calendars.example.org
+    - adminUrl: https://dictaphone.example.org
+      alwaysDisplayInConsole: true
+      attributes:
+        backchannel.logout.session.required: "true"
+        backchannel.logout.url: https://dictaphone.example.org/api/v1.0/logout/
+        frontchannel.logout.session.required: "false"
+        frontchannel.logout.url: https://dictaphone.example.org/api/v1.0/logout/
+        post.logout.redirect.uris: https://dictaphone.example.org/*
+      baseUrl: https://dictaphone.example.org
+      clientAuthenticatorType: client-secret
+      clientId: dictaphone
+      description: Transcripts — gesprekken omzetten naar tekst
+      directAccessGrantsEnabled: false
+      enabled: true
+      frontchannelLogout: true
+      implicitFlowEnabled: false
+      name: Dictaphone
+      protocol: openid-connect
+      publicClient: false
+      redirectUris:
+      - https://dictaphone.example.org/*
+      rootUrl: https://dictaphone.example.org
+      secret: $(env:CLIENT_SECRET_DICTAPHONE)
+      serviceAccountsEnabled: false
+      standardFlowEnabled: true
+      webOrigins:
+      - https://dictaphone.example.org
     - adminUrl: https://docs.example.org
       alwaysDisplayInConsole: true
       attributes:
@@ -356,6 +383,7 @@ data:
       aclUsers:
         default: {permissions: "off -@all"}
         calendars: {permissions: "~* &* +@all -@dangerous +flushdb"}
+        dictaphone: {permissions: "~* &* +@all -@dangerous +flushdb"}
         docs: {permissions: "~* &* +@all -@dangerous +flushdb +info +keys"}
         drive: {permissions: "~* &* +@all -@dangerous +flushdb"}
         find: {permissions: "~* &* +@all -@dangerous +flushdb"}
@@ -388,6 +416,7 @@ data:
       aclUsers:
         default: {permissions: "off -@all"}
         calendars: {permissions: "~* &* +@all -@dangerous +keys"}
+        dictaphone: {permissions: "~* &* +@all -@dangerous"}
         docs: {permissions: "~* &* +@all -@dangerous"}
         drive: {permissions: "~* &* +@all -@dangerous"}
         forms: {permissions: "~* &* +@all -@dangerous"}
@@ -455,6 +484,7 @@ spec:
             - {name: KEYCLOAK_USER, valueFrom: {secretKeyRef: {name: keycloak-bootstrap-admin, key: username}}}
             - {name: KEYCLOAK_PASSWORD, valueFrom: {secretKeyRef: {name: keycloak-bootstrap-admin, key: password}}}
             - {name: CLIENT_SECRET_CALENDARS, valueFrom: {secretKeyRef: {name: oidc-client-calendars, key: secret}}}
+            - {name: CLIENT_SECRET_DICTAPHONE, valueFrom: {secretKeyRef: {name: oidc-client-dictaphone, key: secret}}}
             - {name: CLIENT_SECRET_DOCS, valueFrom: {secretKeyRef: {name: oidc-client-docs, key: secret}}}
             - {name: CLIENT_SECRET_DRIVE, valueFrom: {secretKeyRef: {name: oidc-client-drive, key: secret}}}
             - {name: CLIENT_SECRET_FIND, valueFrom: {secretKeyRef: {name: oidc-client-find, key: secret}}}
@@ -568,6 +598,27 @@ spec:
   cluster: {name: office-pg}
   name: calendars
   owner: calendars
+  ensure: present
+  databaseReclaimPolicy: retain
+---
+# Source: platform-tenants/templates/postgres.yaml
+# Extensions are created here by the operator, so the role never needs SUPERUSER.
+# `retain`: dropping the CR must not drop the data.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: dictaphone
+  namespace: office-data
+  labels:
+    helm.sh/chart: platform-tenants-<version>
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: office
+    app.kubernetes.io/name: tenants
+    app.kubernetes.io/instance: tenants
+spec:
+  cluster: {name: office-pg}
+  name: dictaphone
+  owner: dictaphone
   ensure: present
   databaseReclaimPolicy: retain
 ---
@@ -792,6 +843,25 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
+  name: dictaphone
+  namespace: office-data
+  labels:
+    helm.sh/chart: platform-tenants-<version>
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: office
+    app.kubernetes.io/name: tenants
+    app.kubernetes.io/instance: tenants
+spec:
+  cluster: {name: office-pg}
+  name: dictaphone
+  ensure: present
+  login: true
+  passwordSecret: {name: dictaphone-db}
+---
+# Source: platform-tenants/templates/postgres.yaml
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
   name: docs
   namespace: office-data
   labels:
@@ -958,6 +1028,31 @@ spec:
   refreshInterval: "0"
   target:
     name: oidc-client-calendars
+    creationPolicy: Owner
+    template:
+      data:
+        secret: "{{ .password }}"
+  dataFrom:
+    - sourceRef: {generatorRef: {apiVersion: generators.external-secrets.io/v1alpha1, kind: ClusterGenerator, name: office-password}}
+---
+# Source: platform-tenants/templates/oidc.yaml
+# Born in Keycloak's namespace: the realm import substitutes it into the client, and the
+# app reads it back through the identity ClusterSecretStore. Never a value in git.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: oidc-client-dictaphone
+  namespace: office-identity
+  labels:
+    helm.sh/chart: platform-tenants-<version>
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: office
+    app.kubernetes.io/name: tenants
+    app.kubernetes.io/instance: tenants
+spec:
+  refreshInterval: "0"
+  target:
+    name: oidc-client-dictaphone
     creationPolicy: Owner
     template:
       data:
@@ -1202,6 +1297,32 @@ spec:
       type: kubernetes.io/basic-auth
       data:
         username: calendars
+        password: "{{ .password }}"
+  dataFrom:
+    - sourceRef: {generatorRef: {apiVersion: generators.external-secrets.io/v1alpha1, kind: ClusterGenerator, name: office-password}}
+---
+# Source: platform-tenants/templates/postgres.yaml
+# Generated once: `refreshInterval: "0"` is written once and never again (adr/0107).
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: dictaphone-db
+  namespace: office-data
+  labels:
+    helm.sh/chart: platform-tenants-<version>
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: office
+    app.kubernetes.io/name: tenants
+    app.kubernetes.io/instance: tenants
+spec:
+  refreshInterval: "0"
+  target:
+    name: dictaphone-db
+    creationPolicy: Owner
+    template:
+      type: kubernetes.io/basic-auth
+      data:
+        username: dictaphone
         password: "{{ .password }}"
   dataFrom:
     - sourceRef: {generatorRef: {apiVersion: generators.external-secrets.io/v1alpha1, kind: ClusterGenerator, name: office-password}}
@@ -1481,6 +1602,27 @@ spec:
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
+  name: valkey-user-dictaphone
+  namespace: office-data
+  labels:
+    helm.sh/chart: platform-tenants-<version>
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: office
+    app.kubernetes.io/name: tenants
+    app.kubernetes.io/instance: tenants
+spec:
+  refreshInterval: "0"
+  target: {name: valkey-user-dictaphone, creationPolicy: Owner}
+  dataFrom:
+    - sourceRef: {generatorRef: {apiVersion: generators.external-secrets.io/v1alpha1, kind: ClusterGenerator, name: office-password}}
+      rewrite: [{regexp: {source: password, target: cache}}]
+    - sourceRef: {generatorRef: {apiVersion: generators.external-secrets.io/v1alpha1, kind: ClusterGenerator, name: office-password}}
+      rewrite: [{regexp: {source: password, target: broker}}]
+---
+# Source: platform-tenants/templates/valkey.yaml
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
   name: valkey-user-drive
   namespace: office-data
   labels:
@@ -1640,6 +1782,7 @@ spec:
       data:
         default: "{{ .default }}"
         calendars: "{{ .calendars }}"
+        dictaphone: "{{ .dictaphone }}"
         docs: "{{ .docs }}"
         drive: "{{ .drive }}"
         find: "{{ .find }}"
@@ -1650,6 +1793,7 @@ spec:
   data:
     - {secretKey: default, remoteRef: {key: valkey-cache-users, property: default}}
     - {secretKey: calendars, remoteRef: {key: valkey-user-calendars, property: cache}}
+    - {secretKey: dictaphone, remoteRef: {key: valkey-user-dictaphone, property: cache}}
     - {secretKey: docs, remoteRef: {key: valkey-cache-users, property: docs}}
     - {secretKey: drive, remoteRef: {key: valkey-user-drive, property: cache}}
     - {secretKey: find, remoteRef: {key: valkey-user-find, property: cache}}
@@ -1680,6 +1824,7 @@ spec:
       data:
         default: "{{ .default }}"
         calendars: "{{ .calendars }}"
+        dictaphone: "{{ .dictaphone }}"
         docs: "{{ .docs }}"
         drive: "{{ .drive }}"
         forms: "{{ .forms }}"
@@ -1689,12 +1834,35 @@ spec:
   data:
     - {secretKey: default, remoteRef: {key: valkey-broker-users, property: default}}
     - {secretKey: calendars, remoteRef: {key: valkey-user-calendars, property: broker}}
+    - {secretKey: dictaphone, remoteRef: {key: valkey-user-dictaphone, property: broker}}
     - {secretKey: docs, remoteRef: {key: valkey-broker-users, property: docs}}
     - {secretKey: drive, remoteRef: {key: valkey-user-drive, property: broker}}
     - {secretKey: forms, remoteRef: {key: valkey-user-forms, property: broker}}
     - {secretKey: livekit, remoteRef: {key: valkey-user-livekit, property: broker}}
     - {secretKey: meet, remoteRef: {key: valkey-user-meet, property: broker}}
     - {secretKey: messages, remoteRef: {key: valkey-user-messages, property: broker}}
+---
+# Source: platform-tenants/templates/grants.yaml
+# Who, outside the data namespace, may point a bucket or key at the cluster. Here and not
+# beside the app: the operator's webhook rejects a cross-namespace reference at dry-run,
+# so a grant in the same Kustomization as its bucket is evaluated too late.
+apiVersion: garage.rajsingh.info/v1beta1
+kind: GarageReferenceGrant
+metadata:
+  name: office-dictaphone
+  namespace: office-data
+  labels:
+    helm.sh/chart: platform-tenants-<version>
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: office
+    app.kubernetes.io/name: tenants
+    app.kubernetes.io/instance: tenants
+spec:
+  from:
+    - {kind: GarageBucket, namespace: office-dictaphone}
+    - {kind: GarageKey, namespace: office-dictaphone}
+  to:
+    - {kind: GarageCluster, name: office-s3}
 ---
 # Source: platform-tenants/templates/grants.yaml
 # Who, outside the data namespace, may point a bucket or key at the cluster. Here and not

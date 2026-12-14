@@ -39,6 +39,7 @@ These are why `dependsOn` and the egress graph matter. Read as "row depends on c
 | calendars | ● | | | | | |
 | projects | ● | | | | | |
 | forms | ● | | | | | |
+| dictaphone | ● | | | | | |
 | find | ● | | | | ● | |
 | element | ● | | | | | |
 
@@ -102,6 +103,11 @@ ours is Docs' cut down to one workload.
 Drive's shape and Drive's spellings (`env: lasuite`), so nothing new in the profiles. The
 bucket holds exports only. The frontend's gaufre is compiled to the French government's, so
 it gets Drive's switcher button (`apps/forms/README.md`). Drive sync is off.
+
+### dictaphone
+
+Transcripts. Its own Django chart (`apps/dictaphone/README.md`), no upstream chart for the
+speech-to-text: it is Meet's summary service, reached as a second tenant (adr/0121).
 
 ### messages
 

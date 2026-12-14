@@ -1,0 +1,32 @@
+# Dictaphone: one git tag pins the chart AND the three images, like Meet.
+name: "Dictaphone"
+
+sources:
+  dictaphone:
+    name: "latest Dictaphone release"
+    kind: gittag
+    spec:
+      url: "https://github.com/suitenumerique/dictaphone"
+      versionfilter:
+        kind: semver
+        pattern: ">=0.19.1"
+
+targets:
+  chart:
+    name: "GitRepository tag"
+    kind: file
+    sourceid: dictaphone
+    spec:
+      file: "apps/dictaphone/source.yaml"
+      matchpattern: '(url: https://github\.com/suitenumerique/dictaphone\n  ref: \{tag: )v[0-9]+\.[0-9]+\.[0-9]+\}'
+      replacepattern: '${1}{{ source "dictaphone" }}}'
+
+  # The three `tag: vX.Y.Z` in release.yaml: one pattern, they must never differ.
+  images:
+    name: "workload image tags"
+    kind: file
+    sourceid: dictaphone
+    spec:
+      file: "apps/dictaphone/release.yaml"
+      matchpattern: 'tag: v[0-9]+\.[0-9]+\.[0-9]+'
+      replacepattern: 'tag: {{ source "dictaphone" }}'

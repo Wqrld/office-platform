@@ -1,0 +1,139 @@
+# Dictaphone — release 2 of 3: the application, from the in-tree chart at the git tag
+# (source.yaml). Conventions: apps/README.md.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: dictaphone
+  namespace: office-dictaphone
+spec:
+  interval: 30m
+  dependsOn:
+    - {name: dictaphone-deps}
+  chart:
+    spec:
+      chart: src/helm/dictaphone
+      sourceRef: {kind: GitRepository, name: suitenumerique-dictaphone, namespace: flux-system}
+      reconcileStrategy: Revision
+  install:
+    disableWaitForJobs: true
+  upgrade:
+    disableWaitForJobs: true
+    remediation:
+      retries: 0
+  # The chart has no `envFrom`. THE NAME SELECTOR IS THE SECURITY BOUNDARY: it selects the
+  # backend, its Jobs and the Celery worker, and not the frontend or the extractor workers,
+  # which get only their own token below (apps/README.md, Conventions).
+  postRenderers:
+    - kustomize:
+        patches:
+          - target: {kind: "Deployment|Job", name: "dictaphone-(backend.*|celery-backend)"}
+            patch: |
+              - op: add
+                path: /spec/template/spec/containers/0/envFrom
+                value:
+                  - {secretRef: {name: dictaphone-postgres}}
+                  - {secretRef: {name: dictaphone-cache}}
+                  - {secretRef: {name: dictaphone-s3}}
+                  - {secretRef: {name: dictaphone-oidc}}
+                  - {secretRef: {name: dictaphone-django}}
+                  - {secretRef: {name: dictaphone-smtp}}
+                  - {secretRef: {name: dictaphone-tokens}}
+          - target: {kind: Deployment, name: "dictaphone-audio-extractor-transcoding"}
+            patch: |
+              - op: add
+                path: /spec/template/spec/containers/0/envFrom
+                value: [{secretRef: {name: dictaphone-extractor-transcoding}}]
+          - target: {kind: Deployment, name: "dictaphone-audio-extractor-validation"}
+            patch: |
+              - op: add
+                path: /spec/template/spec/containers/0/envFrom
+                value: [{secretRef: {name: dictaphone-extractor-validation}}]
+  valuesFrom: [{kind: ConfigMap, name: dictaphone-sizes, valuesKey: "${SIZE}"}]
+  values:
+    images:
+      backend: {tag: v0.19.1}
+      frontend: {tag: v0.19.1}
+      audioExtractor: {tag: v0.19.1}
+
+    ingress: {enabled: false}
+    ingressPublic: {enabled: false}
+    ingressInternal: {enabled: false}
+    ingressAdmin: {enabled: false}
+    ingressMediaFiles: []
+    posthog: {ingress: {enabled: false}, ingressAssets: {enabled: false}}
+
+    # The extractor fetches and stores audio by presigned URL, signed for the public bucket
+    # host, so it goes direct rather than through the gateway (README.md, Known gaps).
+    s3Gateway: {enabled: false}
+
+    backend:
+      pdb: {enabled: false}
+      envVars:
+        DJANGO_SETTINGS_MODULE: dictaphone.settings
+        DJANGO_CONFIGURATION: Production
+        DJANGO_ALLOWED_HOSTS: transcripts.${BASE_DOMAIN}
+        DJANGO_CSRF_TRUSTED_ORIGINS: https://transcripts.${BASE_DOMAIN}
+        DJANGO_SUPERUSER_EMAIL: admin@${BASE_DOMAIN}
+        DJANGO_LANGUAGE_CODE: nl-nl
+        # gunicorn 25's control socket defaults to $HOME/.gunicorn (apps/drive/release.yaml).
+        GUNICORN_CMD_ARGS: --no-control-socket
+        # TLS ends at the Gateway: an in-cluster redirect to :443 breaks the extractor's polling.
+        DJANGO_SECURE_SSL_REDIRECT: "false"
+
+        LOGIN_REDIRECT_URL: https://transcripts.${BASE_DOMAIN}
+        LOGIN_REDIRECT_URL_FAILURE: https://transcripts.${BASE_DOMAIN}
+        LOGOUT_REDIRECT_URL: https://transcripts.${BASE_DOMAIN}
+        OIDC_REDIRECT_ALLOWED_HOSTS: transcripts.${BASE_DOMAIN}
+
+        # The browser reads recordings through the surround's media proxy.
+        MEDIA_BASE_URL: https://transcripts.${BASE_DOMAIN}
+        # One entry, `default`, reading the names the `dictaphone-s3` Secret carries;
+        # `domain_replace` is the host presigned URLs are rewritten to for the browser.
+        S3_BUCKET_CONFIGURATIONS: >-
+          {"default": {"bucket_name_env": "S3_DEFAULT_BUCKET_NAME",
+          "access_key_id_env": "S3_DEFAULT_ACCESS_KEY_ID",
+          "secret_access_key_env": "S3_DEFAULT_SECRET_ACCESS_KEY",
+          "endpoint_url_env": "S3_ENDPOINT_URL", "region_name": "garage",
+          "signature_version": "s3v4", "domain_replace": "https://s3.${BASE_DOMAIN}"}}
+        AWS_S3_SIGNATURE_VERSION: s3v4
+
+        # The summary service is Meet's; the tenant it holds for us is apps/meet/with-dictaphone/.
+        AI_SERVICE_URL: http://meet-summary.office-meet.svc.cluster.local/api/v2/
+        DOCS_INTEGRATION_ENABLED: "true"
+        DOCS_BASE_URL: https://docs.${BASE_DOMAIN}
+        FRONTEND_SILENT_LOGIN_ENABLED: "true"
+        SPECTACULAR_SETTINGS_ENABLE_DJANGO_DEPLOY_CHECK: "false"
+
+      # Same script as Forms and Drive: the admin and the OIDC identity are one account.
+      createsuperuser:
+        command:
+          - /bin/sh
+          - -c
+          - |
+            python manage.py shell <<'PY'
+            import os
+            from django.contrib.auth import get_user_model
+
+            User = get_user_model()
+            email = os.environ["DJANGO_SUPERUSER_EMAIL"]
+            user = User.objects.filter(email=email).first() or User(email=email)
+            user.is_active = True
+            user.is_staff = True
+            user.is_superuser = True
+            user.set_password(os.environ["DJANGO_SUPERUSER_PASSWORD"])
+            user.save()
+            print("superuser ready:", email)
+            PY
+
+    celeryBackend:
+      pdb: {enabled: false}
+
+    audioExtractor:
+      pdb: {enabled: false}
+      transcodingEnvVars:
+        AUDIO_EXTRACTOR_API_URL: http://dictaphone-backend.office-dictaphone.svc.cluster.local/api/internal/v1.0
+      validationEnvVars:
+        AUDIO_EXTRACTOR_API_URL: http://dictaphone-backend.office-dictaphone.svc.cluster.local/api/internal/v1.0
+
+    frontend:
+      pdb: {enabled: false}

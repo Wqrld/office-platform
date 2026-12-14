@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../namespace.yaml
+  - ../services.yaml
+  - deps.yaml
+  - source.yaml
+  - release.yaml
+  - surround.yaml
+
+configMapGenerator:
+  - name: dictaphone-sizes
+    namespace: office-dictaphone
+    files:
+      - small=sizes/small.yaml
+      - medium=sizes/medium.yaml
+      - large=sizes/large.yaml
+      - platform-small=../sizes-no-pdb.yaml
+      - platform-medium=../sizes-no-pdb.yaml
+      - platform-large=sizes/platform-large.yaml
+    options:
+      disableNameSuffixHash: true
+      labels: {reconcile.fluxcd.io/watch: Enabled}
+
+  # Served by the surround: the gaufre widget (apps/README.md, The switcher) and our icon.
+  - name: dictaphone-switcher
+    namespace: office-dictaphone
+    files: [../gaufre.js, icon-dictaphone.svg]
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled

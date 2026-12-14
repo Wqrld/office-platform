@@ -1,0 +1,21 @@
+# The surround owns the disruption budgets; `components` is name -> selector, read off
+# the render.
+pdb:
+  enabled: true
+  maxUnavailable: 1
+  components:
+    backend:
+      {app.kubernetes.io/name: dictaphone, app.kubernetes.io/instance: dictaphone,
+       app.kubernetes.io/component: backend}
+    frontend:
+      {app.kubernetes.io/name: dictaphone, app.kubernetes.io/instance: dictaphone,
+       app.kubernetes.io/component: frontend}
+    celery:
+      {app.kubernetes.io/name: dictaphone, app.kubernetes.io/instance: dictaphone,
+       app.kubernetes.io/component: celery-backend}
+    audio-transcoding:
+      {app.kubernetes.io/name: dictaphone, app.kubernetes.io/instance: dictaphone,
+       app.kubernetes.io/component: audio-worker-transcoding}
+    audio-validation:
+      {app.kubernetes.io/name: dictaphone, app.kubernetes.io/instance: dictaphone,
+       app.kubernetes.io/component: audio-worker-validation}

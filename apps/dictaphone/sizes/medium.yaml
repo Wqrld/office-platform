@@ -1,0 +1,22 @@
+# Dictaphone at `medium`.
+backend:
+  replicas: 1
+  resources:
+    requests: {cpu: 50m, memory: 448Mi}
+    limits: {memory: 1Gi}
+celeryBackend:
+  replicas: 1
+  resources:
+    requests: {cpu: 50m, memory: 384Mi}
+    limits: {memory: 1Gi}
+audioExtractor:
+  transcodingReplicas: 1
+  validationReplicas: 1
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 1Gi}
+frontend:
+  replicas: 1
+  resources:
+    requests: {cpu: 25m, memory: 96Mi}
+    limits: {memory: 384Mi}

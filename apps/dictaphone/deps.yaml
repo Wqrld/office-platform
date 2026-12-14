@@ -1,0 +1,46 @@
+# Dictaphone — release 1 of 3: what it needs before it starts. Conventions: apps/README.md.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata: {name: dictaphone-deps, namespace: office-dictaphone}
+spec:
+  interval: 30m
+  chartRef: {kind: HelmChart, name: platform-deps, namespace: flux-system}
+  values:
+    app: dictaphone
+    env: dictaphone
+    baseDomain: ${BASE_DOMAIN}
+
+    postgres: {enabled: true}
+
+    # Celery's broker is the pipeline's queue: the `broker` instance does not evict.
+    cache: {enabled: true, uses: [cache, broker]}
+
+    # Recordings, uploaded by the browser against a presigned URL, so the bucket is
+    # internet-reachable like Drive's (adr/0110). The quota is the recordings' room.
+    objectstore:
+      enabled: true
+      mode: ${S3_MODE}
+      quota: {maxSize: 25Gi}
+      publicEndpoint: https://s3.${BASE_DOMAIN}
+
+    oidc: {enabled: true}
+    smtp: {enabled: true}
+
+    generated:
+      dictaphone-django:
+        - {env: DJANGO_SECRET_KEY, draw: secretkey, generator: office-token-50}
+        - {env: DJANGO_SUPERUSER_PASSWORD, draw: superuser}
+    shared:
+      # The summary service is Meet's: its tenant for us holds the first two tokens
+      # (apps/meet/with-dictaphone/). The Docs key is Meet's, the one Docs already accepts.
+      dictaphone-tokens:
+        AI_SERVICE_API_KEY: {from: dictaphone-service-tokens, key: summary}
+        AI_WEBHOOK_API_KEY: {from: dictaphone-service-tokens, key: webhook}
+        AUDIO_EXTRACTOR_TRANSCODING_TOKEN: {from: dictaphone-service-tokens, key: transcoding}
+        AUDIO_EXTRACTOR_VALIDATION_TOKEN: {from: dictaphone-service-tokens, key: validation}
+        DOCS_SERVER_TO_SERVER_API_KEY: {from: meet-service-tokens, key: docs}
+      # Each worker authenticates to the backend's internal API with its own token.
+      dictaphone-extractor-transcoding:
+        AUDIO_EXTRACTOR_TOKEN: {from: dictaphone-service-tokens, key: transcoding}
+      dictaphone-extractor-validation:
+        AUDIO_EXTRACTOR_TOKEN: {from: dictaphone-service-tokens, key: validation}

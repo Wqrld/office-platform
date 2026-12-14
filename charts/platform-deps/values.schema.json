@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "properties": {
     "app": {"description": "The application these dependencies belong to. Every Secret, bucket and OIDC client is named from it.", "type": "string"},
-    "env": {"description": "The family of env names the app reads (templates/_profiles.tpl): lasuite, find, calendars, projects or messages. It sets every kind; a kind's own `env` overrides it.", "type": "string"},
+    "env": {"description": "The family of env names the app reads (templates/_profiles.tpl): lasuite, find, calendars, projects, messages or dictaphone. It sets every kind; a kind's own `env` overrides it.", "type": "string"},
     "tenant": {"type": "string"},
     "baseDomain": {"type": "string"},
 

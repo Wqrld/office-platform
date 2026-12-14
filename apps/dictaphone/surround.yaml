@@ -1,0 +1,49 @@
+# Dictaphone — release 3 of 3: the surround, with the media proxy and the static-file server.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata: {name: dictaphone-platform, namespace: office-dictaphone}
+spec:
+  interval: 30m
+  dependsOn: [{name: dictaphone}]
+  chartRef: {kind: HelmChart, name: platform-app, namespace: flux-system}
+  valuesFrom: [{kind: ConfigMap, name: dictaphone-sizes, valuesKey: "platform-${SIZE}"}]
+  values:
+    app: dictaphone
+    baseDomain: ${BASE_DOMAIN}
+
+    routes:
+      - host: transcripts
+        backend: {name: dictaphone-frontend, port: 80}
+        paths: [/]
+
+      - name: api
+        host: transcripts
+        backend: {name: dictaphone-backend, port: 80}
+        # The summary service's webhook arrives on /api too, from outside the cluster.
+        paths: [/api, /admin, /static]
+        requestBuffer: 25Mi
+        timeout: 300s
+
+      - name: media
+        host: transcripts
+        backend: {name: dictaphone-media-proxy, port: 8080}
+        paths: [/media]
+        timeout: 300s
+
+    mediaProxy:
+      enabled: true
+      auth: {service: dictaphone-backend, port: 80, path: /api/v1.0/files/media-auth/}
+      objectstore: {bucket: dictaphone}
+      locations:
+        - {path: "/media/", headers: {Content-Disposition: attachment}}
+
+    staticFiles: {enabled: true, filesConfigMap: dictaphone-switcher}
+
+    networkPolicy:
+      egress:
+        - {datastore: postgres}
+        - {datastore: cache}
+        - {datastore: objectstore}
+        - {identity: true}
+        - {app: meet, port: 80}     # the summary service
+        - {external: true, port: 443}

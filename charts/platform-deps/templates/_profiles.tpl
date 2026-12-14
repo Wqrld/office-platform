@@ -33,6 +33,16 @@ objectstore:
     accessKeyId: AWS_S3_ACCESS_KEY_ID
     secretAccessKey: AWS_S3_SECRET_ACCESS_KEY
     publicEndpoint: AWS_S3_DOMAIN_REPLACE
+  # Dictaphone: a bucket is named by env, then bound to a role in S3_BUCKET_CONFIGURATIONS
+  # (its `default` entry reads these four). The region and the public host are also literals
+  # in that JSON, so those two names are only the Secret's spelling of them.
+  dictaphone:
+    endpoint: S3_ENDPOINT_URL
+    region: S3_REGION_NAME
+    bucket: S3_DEFAULT_BUCKET_NAME
+    accessKeyId: S3_DEFAULT_ACCESS_KEY_ID
+    secretAccessKey: S3_DEFAULT_SECRET_ACCESS_KEY
+    publicEndpoint: S3_DOMAIN_REPLACE
   # Projects. Path-style is a constant of Garage, not of the app, so it rides in the Secret.
   s3:
     endpoint: S3_ENDPOINT
@@ -61,6 +71,11 @@ cache:
     cache: REDIS_URL
     broker: CELERY_BROKER_URL
     brokerOptions: DJANGO_CELERY_BROKER_TRANSPORT_OPTIONS
+  # Dictaphone: Celery's own names, the transport options without Docs' DJANGO_ prefix.
+  dictaphone:
+    cache: REDIS_URL
+    broker: CELERY_BROKER_URL
+    brokerOptions: CELERY_BROKER_TRANSPORT_OPTIONS
   dramatiq:
     cache: REDIS_URL
     broker: DRAMATIQ_BROKER_URL
@@ -102,6 +117,16 @@ smtp:
     useTLS: EMAIL_USE_TLS
     useSSL: EMAIL_USE_SSL
     from: DEFAULT_FROM_EMAIL
+  # Dictaphone: Calendars' EMAIL_* names, but its own EMAIL_FROM.
+  dictaphone:
+    backend: EMAIL_BACKEND
+    host: EMAIL_HOST
+    port: EMAIL_PORT
+    username: EMAIL_HOST_USER
+    password: EMAIL_HOST_PASSWORD
+    useTLS: EMAIL_USE_TLS
+    useSSL: EMAIL_USE_SSL
+    from: EMAIL_FROM
   # Docs and Drive. django-configurations with its default DJANGO prefix; the two settings
   # modules are identical in this block, which is what earns one profile for both.
   django-prefixed:
@@ -130,6 +155,7 @@ lasuite:   {postgres: django, cache: django, objectstore: django-s3, smtp: djang
 find:      {postgres: django, cache: django, opensearch: find}
 calendars: {postgres: django, cache: dramatiq, smtp: django}
 projects:  {postgres: url, cache: django, objectstore: s3, smtp: nodemailer}
+dictaphone: {postgres: django, cache: dictaphone, objectstore: dictaphone, smtp: dictaphone}
 messages:  {postgres: django, cache: celery, objectstore: django-s3, smtp: django-prefixed, opensearch: url}
 {{- end -}}
 

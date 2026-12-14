@@ -1,0 +1,16 @@
+# Meet's summary service, with Dictaphone as a second client: its own tenant (token, webhook
+# and URL), so a transcript lands in the app that asked. The tokens are dictaphone-service-tokens.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target: {kind: ExternalSecret, name: meet-summary}
+    patch: |
+      - op: replace
+        path: /spec/target/template/data/AUTHORIZED_TENANTS
+        value: '[{"id": "office", "api_key": "{{ .summary }}", "webhook_url": "https://meet.${BASE_DOMAIN}/api/v1.0/recordings/external-process-hook/", "webhook_api_key": "{{ .webhook }}", "allowed_push_to_docs": true}, {"id": "dictaphone", "api_key": "{{ .dictaphoneSummary }}", "webhook_url": "https://transcripts.${BASE_DOMAIN}/api/v1.0/ai-jobs/webhook/", "webhook_api_key": "{{ .dictaphoneWebhook }}", "allowed_push_to_docs": true}]'
+      - op: add
+        path: /spec/data/-
+        value: {secretKey: dictaphoneSummary, remoteRef: {key: dictaphone-service-tokens, property: summary}}
+      - op: add
+        path: /spec/data/-
+        value: {secretKey: dictaphoneWebhook, remoteRef: {key: dictaphone-service-tokens, property: webhook}}

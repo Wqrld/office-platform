@@ -55,6 +55,7 @@ spec:
       projects: true
       forms: true
       meet: true                       # brings LiveKit with it
+      dictaphone: false                # transcripts, through Meet's summary service
       messages: false                  # mail: needs port 25 both ways (apps/messages/README.md)
     objectStore:
       mode: garage                     # or external: your S3, credentials in a Secret

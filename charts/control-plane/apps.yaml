@@ -132,6 +132,19 @@ forms:
   bucket: true
   oidc: {description: Forms — formulieren maken en verzamelen}
 
+# Transcribes through Meet's summary service, which holds a tenant for it
+# (apps/meet/with-dictaphone/). The recordings' bucket is presigned to the browser. Off by
+# default: the speech-to-text behind Meet is the heavy part of a cluster.
+dictaphone:
+  default: false
+  requires: [meet, docs]
+  hosts: [transcripts]
+  switcher: {name: Transcripts, logo: /custom/icon-dictaphone.svg, maturity: alpha}
+  postgres: {}
+  cache: [cache, broker]
+  bucket: true
+  oidc: {description: Transcripts — gesprekken omzetten naar tekst}
+
 # Off by default: it needs port 25 open both ways and a PTR (apps/messages/README.md, Mail
 # DNS). `mx.` is an A record, never HTTPS, so not a host here.
 messages:
@@ -161,6 +174,7 @@ livekit:
 meet:
   default: true
   requires: [docs, livekit]
+  with: [dictaphone]
   hosts: [meet]
   switcher: {name: Meet, logo: /favicon-32x32.png, maturity: beta}
   postgres: {extensions: [pg_trgm]}
