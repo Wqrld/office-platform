@@ -43,6 +43,7 @@ mediaProxy:
     host: office-s3.office-data.svc.cluster.local
     port: 3900
     bucket: ""                     # no default: silently proxying the wrong bucket is worse
+    bucketInUrl: false             # the app's media URLs are /media/<bucket>/<key>: do not add the bucket again
   maxBodySize: 10m                 # the auth subrequest's body, not the download
   locations: []                    # e.g. {path: /media/, headers: {Content-Disposition: attachment}}
   image: docker.io/nginxinc/nginx-unprivileged:1.29-alpine

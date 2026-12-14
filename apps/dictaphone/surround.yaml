@@ -33,7 +33,8 @@ spec:
     mediaProxy:
       enabled: true
       auth: {service: dictaphone-backend, port: 80, path: /api/v1.0/files/media-auth/}
-      objectstore: {bucket: dictaphone}
+      # Its media URLs are /media/<bucket>/<key>, signed for that path: no bucket added.
+      objectstore: {bucketInUrl: true}
       locations:
         - {path: "/media/", headers: {Content-Disposition: attachment}}
 

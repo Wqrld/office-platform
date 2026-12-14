@@ -12,8 +12,18 @@ spec:
 
     postgres: {enabled: true}
 
-    # Celery's broker is the pipeline's queue: the `broker` instance does not evict.
-    cache: {enabled: true, uses: [cache, broker]}
+    # Celery's broker is the pipeline's queue: the `broker` instance does not evict. Results
+    # go on the cache, as Calendars' do (its own `db`, the same ACL user): a lost result is a
+    # status poll that finds nothing, where a full result set on the broker stops the queue.
+    cache:
+      enabled: true
+      uses: [cache, broker, results]
+      instances:
+        results:
+          host: valkey-cache.office-data.svc.cluster.local
+          port: 6379
+          db: 2
+          credentialSecret: valkey-cache-acl
 
     # Recordings, uploaded by the browser against a presigned URL, so the bucket is
     # internet-reachable like Drive's (adr/0110). The quota is the recordings' room.

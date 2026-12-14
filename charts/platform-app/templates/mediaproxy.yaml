@@ -21,7 +21,7 @@ server {
     proxy_set_header X-Amz-Content-SHA256 $authContentSha256;
 
     # Path-style, so the bucket name is part of the path.
-    proxy_pass       http://{{ $s3 }}/{{ $m.objectstore.bucket }}/;
+    proxy_pass       http://{{ $s3 }}/{{ if not $m.objectstore.bucketInUrl }}{{ $m.objectstore.bucket }}/{{ end }};
     proxy_set_header Host {{ $s3 }};
 
     # Not optional: these are user uploads on the application's own origin, so

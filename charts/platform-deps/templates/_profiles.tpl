@@ -78,6 +78,9 @@ cache:
     cache: REDIS_URL
     broker: CELERY_BROKER_URL
     brokerOptions: CELERY_BROKER_TRANSPORT_OPTIONS
+    # Its default is redis://redis:6379/0, a host that does not exist: every `.delay()` from
+    # the web pod then fails after 20 retries.
+    results: CELERY_RESULT_BACKEND
   dramatiq:
     cache: REDIS_URL
     broker: DRAMATIQ_BROKER_URL

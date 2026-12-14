@@ -176,7 +176,8 @@
           "properties": {
             "host": {"type": "string"},
             "port": {"type": "integer", "minimum": 1, "maximum": 65535},
-            "bucket": {"description": "No default: silently proxying the wrong bucket is worse than failing.", "type": "string"}
+            "bucket": {"description": "No default: silently proxying the wrong bucket is worse than failing.", "type": "string"},
+            "bucketInUrl": {"description": "The app's media URLs already start with the bucket (`/media/<bucket>/<key>`, Dictaphone's), so the proxy forwards the path as it is and adds none. `bucket` is then not used.", "type": "boolean"}
           }
         },
         "maxBodySize": {"description": "Caps the auth subrequest's own body, not the download. Uploads do not pass through here.", "type": "string"},
