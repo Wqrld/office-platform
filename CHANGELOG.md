@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.9.5 — 2026-12-14
+
 - Dictaphone publishes its bucket on `s3.<domain>/dictaphone/` with CORS for its own origin (`apps/dictaphone/s3-route.yaml`), so a browser upload no longer gets a 404 on the preflight.
 
 ## 2.9.4 — 2026-12-14
