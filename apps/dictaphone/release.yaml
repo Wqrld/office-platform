@@ -88,12 +88,13 @@ spec:
         # The browser reads recordings through the surround's media proxy.
         MEDIA_BASE_URL: https://transcripts.${BASE_DOMAIN}
         # One entry, `default`, reading the names the `dictaphone-s3` Secret carries;
-        # `domain_replace` is the host presigned URLs are rewritten to for the browser.
+        # `domain_replace` is the host presigned URLs are rewritten to for the browser. No
+        # region here: the Secret's AWS_DEFAULT_REGION is the store's, whichever store it is.
         S3_BUCKET_CONFIGURATIONS: >-
           {"default": {"bucket_name_env": "S3_DEFAULT_BUCKET_NAME",
           "access_key_id_env": "S3_DEFAULT_ACCESS_KEY_ID",
           "secret_access_key_env": "S3_DEFAULT_SECRET_ACCESS_KEY",
-          "endpoint_url_env": "S3_ENDPOINT_URL", "region_name": "garage",
+          "endpoint_url_env": "S3_ENDPOINT_URL",
           "signature_version": "s3v4", "domain_replace": "https://s3.${BASE_DOMAIN}"}}
         AWS_S3_SIGNATURE_VERSION: s3v4
 

@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Dictaphone signs uploads for the store's own region (`AWS_DEFAULT_REGION` from the bucket Secret), not a literal `garage`: Garage rejected the scope with AuthorizationHeaderMalformed.
+
 ## 2.9.7 — 2026-12-14
 
 ## 2.9.6 — 2026-12-14

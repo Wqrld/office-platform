@@ -34,11 +34,13 @@ objectstore:
     secretAccessKey: AWS_S3_SECRET_ACCESS_KEY
     publicEndpoint: AWS_S3_DOMAIN_REPLACE
   # Dictaphone: a bucket is named by env, then bound to a role in S3_BUCKET_CONFIGURATIONS
-  # (its `default` entry reads these four). The region and the public host are also literals
-  # in that JSON, so those two names are only the Secret's spelling of them.
+  # (its `default` entry reads these four). The public host is a literal in that JSON, so
+  # S3_DOMAIN_REPLACE is only the Secret's spelling of it. The JSON names no region: boto
+  # falls back to AWS_DEFAULT_REGION, so the store's own region (Garage's, or an external
+  # store's) is what gets signed.
   dictaphone:
     endpoint: S3_ENDPOINT_URL
-    region: S3_REGION_NAME
+    region: AWS_DEFAULT_REGION
     bucket: S3_DEFAULT_BUCKET_NAME
     accessKeyId: S3_DEFAULT_ACCESS_KEY_ID
     secretAccessKey: S3_DEFAULT_SECRET_ACCESS_KEY
