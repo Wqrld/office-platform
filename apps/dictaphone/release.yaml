@@ -78,7 +78,7 @@ spec:
         # gunicorn 25's control socket defaults to $HOME/.gunicorn (apps/drive/release.yaml).
         GUNICORN_CMD_ARGS: --no-control-socket
         # TLS ends at the Gateway: an in-cluster redirect to :443 breaks the extractor's polling.
-        DJANGO_SECURE_SSL_REDIRECT: "false"
+        SECURE_SSL_REDIRECT: "false"
 
         LOGIN_REDIRECT_URL: https://transcripts.${BASE_DOMAIN}
         LOGIN_REDIRECT_URL_FAILURE: https://transcripts.${BASE_DOMAIN}
