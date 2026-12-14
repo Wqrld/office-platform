@@ -32,6 +32,7 @@ URL: an in-cluster http POST is redirected and lost) → Docs, by Meet's server-
 - **The S3 gateway is off.** The workers move audio by presigned URL, signed for the public
   bucket host, directly. Re-enable it with `s3Gateway.rules` for the in-cluster endpoint to
   confine them.
+- **No Dutch.** Upstream ships `en-us` and `fr-fr` only; `nl-nl` as the language code stops the backend at boot.
 - Not yet run on a cluster: the webhook path, the extractor's internal API URL
   (`/api/internal/v1.0`), the `domain_replace` rewrite and `region_name: garage` are read from
   the code, not measured.

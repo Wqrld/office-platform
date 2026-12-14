@@ -74,7 +74,6 @@ spec:
         DJANGO_ALLOWED_HOSTS: transcripts.${BASE_DOMAIN}
         DJANGO_CSRF_TRUSTED_ORIGINS: https://transcripts.${BASE_DOMAIN}
         DJANGO_SUPERUSER_EMAIL: admin@${BASE_DOMAIN}
-        DJANGO_LANGUAGE_CODE: nl-nl
         # gunicorn 25's control socket defaults to $HOME/.gunicorn (apps/drive/release.yaml).
         GUNICORN_CMD_ARGS: --no-control-socket
         # TLS ends at the Gateway: an in-cluster redirect to :443 breaks the extractor's polling.

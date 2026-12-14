@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Dictaphone: no `nl-nl` language code (upstream has only en-us and fr-fr; the backend refused to boot).
+
 ## 2.9.0 — 2026-12-14
 
 - Dictaphone (Transcripts) as an app, off by default (`apps: {dictaphone: true}`; needs Meet and
