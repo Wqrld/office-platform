@@ -61,6 +61,12 @@
       },
       set: function (fn) { inner = fn; },
     });
+
+    // Its help menu (bottom left) is the French government's: legal pages, documentation, FAQ,
+    // a support address, and the mobile-app QR popup, which is rendered inside it.
+    var help = document.createElement("style");
+    help.textContent = ".dictaphone__connected_layout_help_menu{display:none!important}";
+    document.head.appendChild(help);
     return;
   }
 

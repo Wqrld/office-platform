@@ -34,7 +34,9 @@ Its frontend's gaufre is compiled to the French government's widget script and s
 injects `/custom/switcher.js`, which rewrites the script tag's `src` to our `/custom/gaufre.js`
 and the registered `api` to `/custom/services.json`, so the built-in button works as in Docs.
 Both hooks must be in place before the bundle's module script runs, hence a classic script at
-the end of `<body>`. Fix upstream: pass `widgetPath` and `apiUrl` from the backend config, and
+the end of `<body>`. The same script hides the help menu (`.dictaphone__connected_layout_help_menu`):
+its legal, documentation, FAQ and support entries are the French government's, and the mobile-app
+QR popup is rendered inside it. Fix upstream: pass `widgetPath` and `apiUrl` from the backend config, and
 this goes away.
 
 ## Known gaps
