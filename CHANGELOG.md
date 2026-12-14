@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.9.10 — 2026-12-14
+
 - Dictaphone: Celery's result backend (`results` on the cache, profile key `CELERY_RESULT_BACKEND`). Its default pointed at a host `redis` that does not exist, so every task from the web pod failed and validated recordings were never transcribed.
 - `mediaProxy.objectstore.bucketInUrl` in `platform-app`: for an app whose media URLs already carry the bucket. Dictaphone's recordings returned 403 because the bucket was added twice.
 
