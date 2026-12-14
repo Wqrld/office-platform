@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.9.9 — 2026-12-14
+
 - Dictaphone: its help menu, with the French government's links and the mobile-app QR popup, is hidden by `apps/switcher.js`.
 
 ## 2.9.8 — 2026-12-14
