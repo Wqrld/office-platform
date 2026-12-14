@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Dictaphone publishes its bucket on `s3.<domain>/dictaphone/` with CORS for its own origin (`apps/dictaphone/s3-route.yaml`), so a browser upload no longer gets a 404 on the preflight.
+
 ## 2.9.4 — 2026-12-14
 
 - `oidc.host` in the app table: the realm client's redirect URIs follow it, not the app's name. Dictaphone's client allowed `dictaphone.` while it is served on `transcripts.`, so login failed with "Invalid parameter: redirect_uri". Its gaufre logo is now its own mark, not a placeholder.

@@ -4,6 +4,7 @@ resources:
   - ../namespace.yaml
   - ../services.yaml
   - deps.yaml
+  - s3-route.yaml
   - source.yaml
   - release.yaml
   - surround.yaml

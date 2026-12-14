@@ -1,0 +1,47 @@
+# The Garage S3 API, published for Dictaphone's bucket: the browser PUTs recordings to a
+# presigned URL (adr/0110, one HTTPRoute per bucket). THE PATH PREFIX IS THE SCOPE: adding
+# one publishes that bucket. Lives in this app's layer so it exists only while the app is on;
+# office-data is the route's namespace because it must reach the `office-s3` Service.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: office-s3-dictaphone
+  namespace: office-data
+spec:
+  parentRefs:
+    - {name: office, namespace: office-system, sectionName: https}
+  hostnames: ["s3.${BASE_DOMAIN}"]
+  rules:
+    - matches:
+        - {path: {type: PathPrefix, value: /dictaphone/}}
+      backendRefs:
+        - {name: office-s3, port: 3900}
+---
+# CORS at the edge, as for Drive (platform/objectstore/public-route.yaml).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: office-s3-dictaphone
+  namespace: office-data
+spec:
+  targetRefs:
+    - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: office-s3-dictaphone}
+  cors:
+    allowOrigins: ["https://transcripts.${BASE_DOMAIN}"]
+    allowMethods: [GET, HEAD, PUT, OPTIONS]
+    allowHeaders: ["*"]
+    exposeHeaders: [ETag]
+    maxAge: 10m
+---
+# No requestBuffer: recordings stream.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: office-s3-dictaphone
+  namespace: office-data
+spec:
+  targetRefs:
+    - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: office-s3-dictaphone}
+  timeout:
+    http:
+      requestTimeout: 1h
