@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.9.7 — 2026-12-14
+
 ## 2.9.6 — 2026-12-14
 
 - Dictaphone: the app switcher. Its built-in gaufre listed the French government's services; nginx now injects `apps/switcher.js`, which points the built-in button at our `gaufre.js` and service list.
