@@ -71,7 +71,8 @@ spec:
       envVars:
         DJANGO_SETTINGS_MODULE: dictaphone.settings
         DJANGO_CONFIGURATION: Production
-        DJANGO_ALLOWED_HOSTS: transcripts.${BASE_DOMAIN}
+        # The extractor workers call the backend by its Service name.
+        DJANGO_ALLOWED_HOSTS: transcripts.${BASE_DOMAIN},dictaphone-backend.office-dictaphone.svc.cluster.local
         DJANGO_CSRF_TRUSTED_ORIGINS: https://transcripts.${BASE_DOMAIN}
         DJANGO_SUPERUSER_EMAIL: admin@${BASE_DOMAIN}
         # gunicorn 25's control socket defaults to $HOME/.gunicorn (apps/drive/release.yaml).

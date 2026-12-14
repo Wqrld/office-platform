@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Dictaphone: its extractor workers' Service name is an allowed host (the backend answered them 400).
+
 ## 2.9.1 — 2026-12-14
 
 - Dictaphone: no `nl-nl` language code (upstream has only en-us and fr-fr; the backend refused to boot).
