@@ -23,7 +23,7 @@ it, so it is implied rather than restated in every surround. As YAML; `fromYaml`
 {{- $routes := .Values.routes | default list }}
 {{- if .Values.staticFiles.enabled }}
 {{- range $routes }}{{ if eq (.name | default "") "static" }}{{ fail "route `static` is implied by staticFiles.enabled; remove it from routes" }}{{ end }}{{ end }}
-{{- $routes = append $routes (dict "name" "static" "paths" (list (trimSuffix "/" .Values.staticFiles.path))
+{{- $routes = append $routes (dict "name" "static" "paths" (list (trimSuffix "/" .Values.staticFiles.path)) "host" .Values.staticFiles.host
       "backend" (dict "name" (printf "%s-static" (include "platform.app" .)) "port" 8080)) }}
 {{- end }}
 {{- toYaml (dict "routes" $routes) }}

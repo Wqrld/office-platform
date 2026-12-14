@@ -81,6 +81,11 @@
                 "type": "string",
                 "pattern": "^/"
               },
+              "host": {
+                "description": "Short host the app is served on, when it is not the app's name.",
+                "type": "string",
+                "minLength": 1
+              },
               "accessTokenLifespan": {
                 "type": "integer",
                 "minimum": 60

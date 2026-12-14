@@ -206,6 +206,7 @@
       "properties": {
         "enabled": {"type": "boolean"},
         "replicas": {"type": "integer", "minimum": 1},
+        "host": {"description": "Short host of the `static` route, joined to baseDomain; the app name when empty. For an app served under another name.", "type": "string"},
         "path": {"type": "string", "pattern": "^/"},
         "filesConfigMap": {"description": "ConfigMap whose keys are the filenames to serve; default <app>-gaufre.", "type": "string"},
         "servicesConfigMap": {"description": "The switcher's service list (apps/services.yaml), served in the same directory; \"\" for none.", "type": "string"},

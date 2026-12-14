@@ -13,7 +13,7 @@ Every shape is a confidential client with no implicit flow, no password grant â€
 application with a second, weaker way in that nothing needs â€” and no service account.
 */ -}}
 {{- define "tenants.client" -}}
-{{- $app := index . 0 }}{{ $o := index . 1 }}{{ $url := printf "https://%s.%s" $app (index . 2) -}}
+{{- $app := index . 0 }}{{ $o := index . 1 }}{{ $url := printf "https://%s.%s" ($o.host | default $app) (index . 2) -}}
 {{- $shape := $o.shape | default "lasuite" -}}
 clientId: {{ $app }}
 name: {{ $o.name | default (title $app) }}

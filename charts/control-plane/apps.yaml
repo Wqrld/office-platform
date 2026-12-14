@@ -33,6 +33,7 @@
 #                                  back- and front-channel logout at /api/v1.0/logout/
 #       shape: login               a browser client without logout; `redirect` its callback
 #       shape: resource-server     no browser, no flow: it only introspects tokens
+#       host                       its short host, when that is not the app's name
 #       description, name          what the admin console shows; name defaults to the app
 #       accessTokenLifespan        seconds, per client; the realm default is 300
 #       audiences: [client]        clients added to this one's access-token `aud`
@@ -143,7 +144,7 @@ dictaphone:
   postgres: {}
   cache: [cache, broker]
   bucket: true
-  oidc: {description: Transcripts — gesprekken omzetten naar tekst}
+  oidc: {host: transcripts, description: Transcripts — gesprekken omzetten naar tekst}
 
 # Off by default: it needs port 25 open both ways and a PTR (apps/messages/README.md, Mail
 # DNS). `mx.` is an A record, never HTTPS, so not a host here.

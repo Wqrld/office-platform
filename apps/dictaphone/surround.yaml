@@ -37,7 +37,7 @@ spec:
       locations:
         - {path: "/media/", headers: {Content-Disposition: attachment}}
 
-    staticFiles: {enabled: true, filesConfigMap: dictaphone-switcher}
+    staticFiles: {enabled: true, host: transcripts, filesConfigMap: dictaphone-switcher}
 
     networkPolicy:
       egress:

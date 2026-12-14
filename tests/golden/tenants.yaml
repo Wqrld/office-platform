@@ -102,15 +102,15 @@ data:
       standardFlowEnabled: true
       webOrigins:
       - https://calendars.example.org
-    - adminUrl: https://dictaphone.example.org
+    - adminUrl: https://transcripts.example.org
       alwaysDisplayInConsole: true
       attributes:
         backchannel.logout.session.required: "true"
-        backchannel.logout.url: https://dictaphone.example.org/api/v1.0/logout/
+        backchannel.logout.url: https://transcripts.example.org/api/v1.0/logout/
         frontchannel.logout.session.required: "false"
-        frontchannel.logout.url: https://dictaphone.example.org/api/v1.0/logout/
-        post.logout.redirect.uris: https://dictaphone.example.org/*
-      baseUrl: https://dictaphone.example.org
+        frontchannel.logout.url: https://transcripts.example.org/api/v1.0/logout/
+        post.logout.redirect.uris: https://transcripts.example.org/*
+      baseUrl: https://transcripts.example.org
       clientAuthenticatorType: client-secret
       clientId: dictaphone
       description: Transcripts — gesprekken omzetten naar tekst
@@ -122,13 +122,13 @@ data:
       protocol: openid-connect
       publicClient: false
       redirectUris:
-      - https://dictaphone.example.org/*
-      rootUrl: https://dictaphone.example.org
+      - https://transcripts.example.org/*
+      rootUrl: https://transcripts.example.org
       secret: $(env:CLIENT_SECRET_DICTAPHONE)
       serviceAccountsEnabled: false
       standardFlowEnabled: true
       webOrigins:
-      - https://dictaphone.example.org
+      - https://transcripts.example.org
     - adminUrl: https://docs.example.org
       alwaysDisplayInConsole: true
       attributes:
