@@ -137,3 +137,10 @@ spec:
 
     frontend:
       pdb: {enabled: false}
+      # THE GAUFRE: default.conf injects /custom/switcher.js (README.md, The gaufre). A subPath
+      # mount, read at start; the pod restarts with the release.
+      extraVolumes:
+        - name: conf
+          configMap: {name: dictaphone-frontend, items: [{key: default.conf, path: default.conf}]}
+      extraVolumeMounts:
+        - {name: conf, mountPath: /etc/nginx/conf.d/default.conf, subPath: default.conf, readOnly: true}

@@ -86,18 +86,43 @@
   // its class name is not ours to rely on, so it is tried by shape. Meet: the header's
   // <nav> holds one Stack with the login/user menu (layout/Header.tsx); in a call there
   // is no header at all. Anything unmatched falls back to a fixed button.
+  // Transcripts (Dictaphone) has a gaufre of its own, compiled to the French government's
+  // service list and widget script. Its component registers itself on the widget queue when
+  // React mounts; drop that registration, so only ours runs, and hide its button. `push` is
+  // wrapped now because this script runs before the bundle's module script does.
+  if (location.hostname.split(".")[0] === "transcripts") {
+    var queue = (window._lasuite_widget = window._lasuite_widget || []);
+    var push = queue.push;
+    queue.push = function () {
+      var kept = [].filter.call(arguments, function (a) {
+        var own = a && a[2] && a[2].buttonElement && a[2].buttonElement.className === "office-sw";
+        return !(a && a[0] === "lagaufre" && a[1] === "init" && !own);
+      });
+      return kept.length ? push.apply(queue, kept) : queue.length;
+    };
+    var hide = document.createElement("style");
+    hide.textContent = "#lasuite-gaufre-script + div{display:none}";
+    document.head.appendChild(hide);
+  }
+
   var MOUNTS = {
     drive: [".c__left-panel__footer__drive", "[class*='header__right']", "[class*='__header'] > *:last-child"],
     meet: ["nav > div"],
+    // "^" is the element after the match: the built-in gaufre's script tag is followed by its
+    // (hidden) button, and ours goes in the same place.
+    transcripts: ["^#lasuite-gaufre-script"],
   }[location.hostname.split(".")[0]] || [];
 
   function mount() {
     if (document.querySelector(".office-sw")) return true;
     for (var i = 0; i < MOUNTS.length; i++) {
-      var host = document.querySelector(MOUNTS[i]);
+      var after = MOUNTS[i].charAt(0) === "^";
+      var host = document.querySelector(after ? MOUNTS[i].slice(1) : MOUNTS[i]);
+      if (host && after) host = host.nextElementSibling;
       if (host) {
         var btn = button();
-        host.appendChild(btn);
+        if (after) host.insertAdjacentElement("afterend", btn);
+        else host.appendChild(btn);
         init(btn);
         return true;
       }

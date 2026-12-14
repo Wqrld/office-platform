@@ -27,6 +27,15 @@ browser → presigned PUT to `s3.${BASE_DOMAIN}` → backend → `meet-summary` 
 by bearer `AI_SERVICE_API_KEY`) → WhisperX → webhook to `/api/v1.0/ai-jobs/webhook/` (PUBLIC
 URL: an in-cluster http POST is redirected and lost) → Docs, by Meet's server-to-server key.
 
+## The gaufre
+
+Its frontend ships a gaufre compiled to the French government's service list and widget
+script (`LaGaufreV2` takes no override at runtime). `default.conf` (upstream's, plus one
+`sub_filter`) injects `/custom/switcher.js`, which drops the built-in registration, hides its
+button and puts ours in its place, over our own `gaufre.js` and `services.json`, as in Drive and
+Meet. The built-in still loads its widget script from the French CDN, which then finds an empty
+queue. Fix upstream: pass `widgetPath` and `apiUrl` from the backend config.
+
 ## Known gaps
 
 - **The S3 gateway is off.** The workers move audio by presigned URL, signed for the public

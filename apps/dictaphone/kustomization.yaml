@@ -26,7 +26,16 @@ configMapGenerator:
   # Served by the surround: the gaufre widget (apps/README.md, The switcher) and our icon.
   - name: dictaphone-switcher
     namespace: office-dictaphone
-    files: [../gaufre.js, icon-dictaphone.svg]
+    files: [../gaufre.js, ../switcher.js, icon-dictaphone.svg]
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+
+  # The frontend's nginx config, with the switcher injected. Not substituted: nginx variables.
+  - name: dictaphone-frontend
+    namespace: office-dictaphone
+    files: [default.conf]
     options:
       disableNameSuffixHash: true
       annotations:
