@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.9.4 — 2026-12-14
+
 - `oidc.host` in the app table: the realm client's redirect URIs follow it, not the app's name. Dictaphone's client allowed `dictaphone.` while it is served on `transcripts.`, so login failed with "Invalid parameter: redirect_uri". Its gaufre logo is now its own mark, not a placeholder.
 
 - `staticFiles.host` in `platform-app`: the short host of the implied `static` route, for an app served under another name (Dictaphone: transcripts). Its switcher files were routed to `dictaphone.` instead.
