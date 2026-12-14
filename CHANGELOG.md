@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.9.0 — 2026-12-14
+
 - Dictaphone (Transcripts) as an app, off by default (`apps: {dictaphone: true}`; needs Meet and
   Docs). It transcribes through Meet's summary service, which gets a second tenant for it
   (adr/0121). New env-name profiles `dictaphone` for the object store, cache and SMTP.
