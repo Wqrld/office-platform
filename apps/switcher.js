@@ -20,6 +20,50 @@
   if (window.__officeSwitcher) return;
   window.__officeSwitcher = true;
 
+  // Transcripts (Dictaphone) draws its own button, but compiled to the French government's
+  // widget script and service list, with no runtime override. Make that button work as Docs'
+  // does: load OUR gaufre.js where it asks for the French one, and read OUR service list.
+  // This runs at the end of <body>, before the bundle's deferred module script, so both
+  // hooks are in place when React creates the script tag and registers its init.
+  if (location.hostname.split(".")[0] === "transcripts") {
+    var FRENCH = /static\.suite\.anct\.gouv\.fr\/widgets\/lagaufre\.js/;
+    var ours = function (url) { return FRENCH.test(url) ? "/custom/gaufre.js" : url; };
+
+    var setAttribute = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (name, value) {
+      if (this.tagName === "SCRIPT" && name === "src") value = ours(String(value));
+      return setAttribute.call(this, name, value);
+    };
+    var src = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, "src");
+    Object.defineProperty(HTMLScriptElement.prototype, "src", {
+      configurable: true,
+      enumerable: src.enumerable,
+      get: src.get,
+      set: function (value) { src.set.call(this, ours(String(value))); },
+    });
+
+    // gaufre.js REPLACES the queue's `push` when it loads, so a plain wrapper would be
+    // thrown away. Keep the wrapper as the property and let the assignment set what it calls.
+    var queue = (window._lasuite_widget = window._lasuite_widget || []);
+    var inner = queue.push;
+    Object.defineProperty(queue, "push", {
+      configurable: true,
+      get: function () {
+        return function () {
+          for (var i = 0; i < arguments.length; i++) {
+            var entry = arguments[i];
+            if (entry && entry[0] === "lagaufre" && entry[1] === "init" && entry[2]) {
+              entry[2].api = "/custom/services.json";
+            }
+          }
+          return inner.apply(queue, arguments);
+        };
+      },
+      set: function (fn) { inner = fn; },
+    });
+    return;
+  }
+
   var css = document.createElement("style");
   css.textContent =
     ".office-sw{display:flex;align-items:center;justify-content:center;width:36px;height:36px;" +
@@ -86,43 +130,18 @@
   // its class name is not ours to rely on, so it is tried by shape. Meet: the header's
   // <nav> holds one Stack with the login/user menu (layout/Header.tsx); in a call there
   // is no header at all. Anything unmatched falls back to a fixed button.
-  // Transcripts (Dictaphone) has a gaufre of its own, compiled to the French government's
-  // service list and widget script. Its component registers itself on the widget queue when
-  // React mounts; drop that registration, so only ours runs, and hide its button. `push` is
-  // wrapped now because this script runs before the bundle's module script does.
-  if (location.hostname.split(".")[0] === "transcripts") {
-    var queue = (window._lasuite_widget = window._lasuite_widget || []);
-    var push = queue.push;
-    queue.push = function () {
-      var kept = [].filter.call(arguments, function (a) {
-        var own = a && a[2] && a[2].buttonElement && a[2].buttonElement.className === "office-sw";
-        return !(a && a[0] === "lagaufre" && a[1] === "init" && !own);
-      });
-      return kept.length ? push.apply(queue, kept) : queue.length;
-    };
-    var hide = document.createElement("style");
-    hide.textContent = "#lasuite-gaufre-script + div{display:none}";
-    document.head.appendChild(hide);
-  }
-
   var MOUNTS = {
     drive: [".c__left-panel__footer__drive", "[class*='header__right']", "[class*='__header'] > *:last-child"],
     meet: ["nav > div"],
-    // "^" is the element after the match: the built-in gaufre's script tag is followed by its
-    // (hidden) button, and ours goes in the same place.
-    transcripts: ["^#lasuite-gaufre-script"],
   }[location.hostname.split(".")[0]] || [];
 
   function mount() {
     if (document.querySelector(".office-sw")) return true;
     for (var i = 0; i < MOUNTS.length; i++) {
-      var after = MOUNTS[i].charAt(0) === "^";
-      var host = document.querySelector(after ? MOUNTS[i].slice(1) : MOUNTS[i]);
-      if (host && after) host = host.nextElementSibling;
+      var host = document.querySelector(MOUNTS[i]);
       if (host) {
         var btn = button();
-        if (after) host.insertAdjacentElement("afterend", btn);
-        else host.appendChild(btn);
+        host.appendChild(btn);
         init(btn);
         return true;
       }

@@ -29,12 +29,13 @@ URL: an in-cluster http POST is redirected and lost) → Docs, by Meet's server-
 
 ## The gaufre
 
-Its frontend ships a gaufre compiled to the French government's service list and widget
-script (`LaGaufreV2` takes no override at runtime). `default.conf` (upstream's, plus one
-`sub_filter`) injects `/custom/switcher.js`, which drops the built-in registration, hides its
-button and puts ours in its place, over our own `gaufre.js` and `services.json`, as in Drive and
-Meet. The built-in still loads its widget script from the French CDN, which then finds an empty
-queue. Fix upstream: pass `widgetPath` and `apiUrl` from the backend config.
+Its frontend's gaufre is compiled to the French government's widget script and service list
+(`LaGaufreV2` takes no override at runtime). `default.conf` (upstream's, plus one `sub_filter`)
+injects `/custom/switcher.js`, which rewrites the script tag's `src` to our `/custom/gaufre.js`
+and the registered `api` to `/custom/services.json`, so the built-in button works as in Docs.
+Both hooks must be in place before the bundle's module script runs, hence a classic script at
+the end of `<body>`. Fix upstream: pass `widgetPath` and `apiUrl` from the backend config, and
+this goes away.
 
 ## Known gaps
 
