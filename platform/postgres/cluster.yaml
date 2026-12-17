@@ -10,6 +10,8 @@ spec:
   # Single-node cluster: there is nowhere for a replica to go, and a second instance on
   # the same kubelet buys latency, not availability. Raise this the day a node is added.
   instances: 1
+  # Unpinned, a cluster keeps whatever its operator defaulted to the day it was created.
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
   priorityClassName: office-data
   storage:
     size: 20Gi

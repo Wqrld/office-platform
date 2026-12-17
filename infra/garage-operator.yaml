@@ -15,7 +15,7 @@ spec:
   chart:
     spec:
       chart: garage-operator
-      version: "0.9.9"
+      version: "0.9.10"
       sourceRef: {kind: HelmRepository, name: garage-operator, namespace: flux-system}
   install: {disableWaitForJobs: true}
   upgrade: {disableWaitForJobs: true}

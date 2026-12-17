@@ -46,7 +46,7 @@ mediaProxy:
     bucketInUrl: false             # the app's media URLs are /media/<bucket>/<key>: do not add the bucket again
   maxBodySize: 10m                 # the auth subrequest's body, not the download
   locations: []                    # e.g. {path: /media/, headers: {Content-Disposition: attachment}}
-  image: docker.io/nginxinc/nginx-unprivileged:1.29-alpine
+  image: docker.io/nginxinc/nginx-unprivileged:1.30-alpine
   priorityClassName: office-app
   resources:
     requests: {cpu: 10m, memory: 32Mi}
@@ -61,7 +61,7 @@ staticFiles:
   filesConfigMap: ""      # ConfigMap whose keys are the filenames to serve; default <app>-gaufre
   servicesConfigMap: office-services   # a second ConfigMap in the same directory; "" for none
   maxAge: 300
-  image: docker.io/nginxinc/nginx-unprivileged:1.29-alpine
+  image: docker.io/nginxinc/nginx-unprivileged:1.30-alpine
   priorityClassName: office-app
   resources:
     requests: {cpu: 10m, memory: 16Mi}

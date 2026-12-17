@@ -29,10 +29,10 @@ keycloak:
   url: http://keycloak-service.office-identity.svc:8080
   adminSecret: keycloak-bootstrap-admin
   smtpSecret: smtp-credentials
-  image: docker.io/adorsys/keycloak-config-cli:6.5.1-26.5.5
+  image: docker.io/adorsys/keycloak-config-cli:6.6.0-26.8.1
 
 # The OpenSearch security reconcile Job. The image stays at the server's tag (schema).
 opensearch:
   host: opensearch-cluster-master.office-data.svc
   adminTlsSecret: opensearch-admin-tls
-  image: docker.io/opensearchproject/opensearch:3.8.0
+  image: docker.io/opensearchproject/opensearch:3.10.1

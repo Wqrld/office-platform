@@ -7,7 +7,7 @@ spec:
   # Pinned like a database major. The operator speaks Admin API v2 (Garage >= 2.0.0; below,
   # every admin call 404s). The FULL, registry-qualified reference: it overrides
   # `imageRepository`, and CRI-O resolves a bare name against quay.io.
-  image: docker.io/dxflrs/garage:v2.3.0
+  image: docker.io/dxflrs/garage:v2.6.0
   replication:
     # CANNOT BE CHANGED IN PLACE: raising it is a rebuild. One node, so one copy.
     factor: 1

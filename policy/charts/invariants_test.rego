@@ -16,7 +16,7 @@ import rego.v1
 
 good_container := {
 	"name": "nginx",
-	"image": "docker.io/nginxinc/nginx-unprivileged:1.29-alpine",
+	"image": "docker.io/nginxinc/nginx-unprivileged:1.30-alpine",
 	"securityContext": {
 		"allowPrivilegeEscalation": false,
 		"readOnlyRootFilesystem": true,

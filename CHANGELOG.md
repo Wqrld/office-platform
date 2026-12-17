@@ -5,6 +5,11 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Keycloak operator and server 26.8.0→26.8.3, keycloak-config-cli 6.6.0 (built for 26.8).
+- PostgreSQL pinned at 18.7 (was whatever the operator defaulted to).
+- OpenSearch 3.8.0→3.10.1 (chart 3.11.0) and Garage 2.3.0→2.6.0. **Neither can be downgraded**: snapshot their volumes first. Garage 2.5 limits bucket lifecycle calls to owner keys.
+- Forms `36b43c4`, LiveKit 1.14.1, kube-prometheus-stack 96.5.0, garage-operator 0.9.10, MetalLB chart 0.16.2, nginx 1.30.
+
 ## 2.9.11 — 2026-12-14
 
 - Upstream bumps (updatecli): Meet 1.41.0, LiveKit 1.14.0, Collabora chart 1.3.9 / CODE 26.04.6.2.1, Forms `e8ba29e`, kube-prometheus-stack 96.2.1, blackbox 12.1.1, cloudnative-pg 0.29.1→0.30.0, garage-operator 0.9.9, Valkey 1.1.1. Forms' updatecli source now uses `git ls-remote` (`gitbranch` returns the branch name, not the commit).
