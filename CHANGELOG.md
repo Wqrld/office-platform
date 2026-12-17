@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.10.0 — 2026-12-17
+
 - Keycloak operator and server 26.8.0→26.8.3, keycloak-config-cli 6.6.0 (built for 26.8).
 - PostgreSQL pinned at 18.7 (was whatever the operator defaulted to).
 - OpenSearch 3.8.0→3.10.1 (chart 3.11.0) and Garage 2.3.0→2.6.0. **Neither can be downgraded**: snapshot their volumes first. Garage 2.5 limits bucket lifecycle calls to owner keys.
