@@ -50,6 +50,10 @@ def check(app: str, srcs: dict) -> list[str]:
                     extra += [v for v in _ops(p, "/envFrom/-")] if p in added else []
             names = ",".join(list(e.values())[0]["name"] for e in got) or "(none)"
             ok = True
+            # A CronJob no patch targets passes the comparison below with nothing, and fails nightly.
+            if whole and d["kind"] == "CronJob" and not got:
+                ok = False
+                problems.append(f"{app}: CronJob/{d['metadata']['name']} gets no envFrom")
             if whole and got[:len(got) - len(extra)] != want:
                 ok = False
                 problems.append(f"{app}: {d['kind']}/{d['metadata']['name']} gets envFrom {names}, "

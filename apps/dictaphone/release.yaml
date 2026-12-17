@@ -21,7 +21,7 @@ spec:
     remediation:
       retries: 0
   # The chart has no `envFrom`. THE NAME SELECTOR IS THE SECURITY BOUNDARY: it selects the
-  # backend, its Jobs and the Celery worker, and not the frontend or the extractor workers,
+  # backend, its Jobs and CronJobs and the Celery worker, and not the frontend or the extractor workers,
   # which get only their own token below (apps/README.md, Conventions).
   postRenderers:
     - kustomize:
@@ -30,6 +30,18 @@ spec:
             patch: |
               - op: add
                 path: /spec/template/spec/containers/0/envFrom
+                value:
+                  - {secretRef: {name: dictaphone-postgres}}
+                  - {secretRef: {name: dictaphone-cache}}
+                  - {secretRef: {name: dictaphone-s3}}
+                  - {secretRef: {name: dictaphone-oidc}}
+                  - {secretRef: {name: dictaphone-django}}
+                  - {secretRef: {name: dictaphone-smtp}}
+                  - {secretRef: {name: dictaphone-tokens}}
+          - target: {kind: CronJob, name: "dictaphone-backend.*"}
+            patch: |
+              - op: add
+                path: /spec/jobTemplate/spec/template/spec/containers/0/envFrom
                 value:
                   - {secretRef: {name: dictaphone-postgres}}
                   - {secretRef: {name: dictaphone-cache}}

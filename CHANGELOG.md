@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Dictaphone: its cleanup CronJobs get the backend's Secrets. They failed every night (`S3_DEFAULT_BUCKET_NAME` not set), so nothing was purged.
+
 ## 2.10.0 — 2026-12-17
 
 - Keycloak operator and server 26.8.0→26.8.3, keycloak-config-cli 6.6.0 (built for 26.8).
