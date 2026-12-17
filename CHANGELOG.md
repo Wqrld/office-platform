@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.10.1 — 2026-12-17
+
 - Dictaphone: its cleanup CronJobs get the backend's Secrets. They failed every night (`S3_DEFAULT_BUCKET_NAME` not set), so nothing was purged.
 
 ## 2.10.0 — 2026-12-17
