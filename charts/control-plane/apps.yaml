@@ -86,7 +86,7 @@ docs:
   # runs INFO on connect and KEYS to find its streams, both @dangerous (apps/docs/README.md).
   postgres: {extensions: [pg_trgm, unaccent], databases: [yhub]}
   cache: [cache, broker]
-  acl: {cache: "+info +keys"}
+  acl: {broker: "+info +keys"}
   bucket: true
   oidc:
     description: Docs — samen werken aan documenten

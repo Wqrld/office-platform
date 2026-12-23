@@ -384,7 +384,7 @@ data:
         default: {permissions: "off -@all"}
         calendars: {permissions: "~* &* +@all -@dangerous +flushdb"}
         dictaphone: {permissions: "~* &* +@all -@dangerous +flushdb"}
-        docs: {permissions: "~* &* +@all -@dangerous +flushdb +info +keys"}
+        docs: {permissions: "~* &* +@all -@dangerous +flushdb"}
         drive: {permissions: "~* &* +@all -@dangerous +flushdb"}
         find: {permissions: "~* &* +@all -@dangerous +flushdb"}
         forms: {permissions: "~* &* +@all -@dangerous +flushdb"}
@@ -417,7 +417,7 @@ data:
         default: {permissions: "off -@all"}
         calendars: {permissions: "~* &* +@all -@dangerous +keys"}
         dictaphone: {permissions: "~* &* +@all -@dangerous"}
-        docs: {permissions: "~* &* +@all -@dangerous"}
+        docs: {permissions: "~* &* +@all -@dangerous +info +keys"}
         drive: {permissions: "~* &* +@all -@dangerous"}
         forms: {permissions: "~* &* +@all -@dangerous"}
         livekit: {permissions: "~* &* +@all -@dangerous"}

@@ -5,6 +5,9 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Docs: yhub moves from Valkey `cache` to `broker`. A cache restart dropped its consumer group and every document save failed until yhub restarted. `+info +keys` moves with it.
+- Docs `v6.0.4-office.4`: yhub is unready without that consumer group, so the existing alert fires instead of saves failing unseen.
+
 ## 2.10.1 — 2026-12-17
 
 - Dictaphone: its cleanup CronJobs get the backend's Secrets. They failed every night (`S3_DEFAULT_BUCKET_NAME` not set), so nothing was purged.

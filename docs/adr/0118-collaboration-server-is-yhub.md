@@ -21,10 +21,12 @@ talking to a server the backend no longer uses.
 - **yhub gets its own database** (`yhub`, owned by the docs role) created by the tenants
   chart, through `databases:` in the app's `apps.yaml` entry. Its schema comes from the init-db
   job the chart runs on each release.
-- **yhub shares Valkey `cache`**, db 1, with the backend, under the key prefix `yhub`. Its
+- **yhub uses Valkey `broker`**, db 0, beside Celery, under the key prefix `yhub`. Its
   client needs `INFO` and `KEYS`, both `@dangerous`, so the docs user gets `+info +keys` on the
-  `cache` instance (`acl:` in `apps.yaml`). That widens the backend's ACL slightly; yhub has no
-  user of its own.
+  `broker` instance (`acl:` in `apps.yaml`). That widens the backend's ACL slightly; yhub has no
+  user of its own. *Amended 2026-12-23: it was on `cache`, which does not persist. A restart on
+  2026-12-14 dropped yhub's consumer group, which it creates only at startup, and no document
+  was saved for nine days.*
 - **The keys are chart-generated.** `jwtKeys.enabled` makes the chart's job create the backend
   and yhub RSA keys once, in a secret both mount read-only. Keys never pass through Helm values.
 - **The migration runs in place, lazily.** `SOFT_MIGRATION=true` on yhub reads the docs bucket
@@ -39,7 +41,7 @@ talking to a server the backend no longer uses.
 Routing the websocket to yhub and nothing else is the only split under which the editor and
 the backend agree on where a document lives. A second Valkey user per app would be cleaner, but
 the platform's ACL model is one user per app per instance, and the `+info +keys` widening is
-bounded to the `cache` instance the backend already owns. The migration reads the docs bucket
+bounded to the `broker` instance the backend already uses. The migration reads the docs bucket
 with the docs key rather than a read-only key of its own: a read-only key needs a Garage grant
 the tenants chart does not yet express, and the backend already holds the same key. That is a
 known gap, not the design.

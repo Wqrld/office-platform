@@ -6,7 +6,7 @@ logical DB number does not separate (`history/design/06-datastores.md`):
 | Instance | Policy | Why |
 |---|---|---|
 | `valkey-cache` | `allkeys-lru`, no persistence | Django cache. Losing it is harmless. |
-| `valkey-broker` | `noeviction`, AOF on | Celery queue. An evicting broker silently drops queued tasks — data loss that presents as "some uploads never get processed", weeks later. |
+| `valkey-broker` | `noeviction`, AOF on | Celery queues, and Docs' unsaved edits (yhub, adr/0118). An evicting broker silently drops queued tasks — data loss that presents as "some uploads never get processed", weeks later. |
 
 So the broker is `noeviction` **at every size**: a size moves only its `maxmemory`
 (`platform/overlays/size-*`). Eviction there is never a memory saving. An app that runs
