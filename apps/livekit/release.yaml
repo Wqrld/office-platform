@@ -116,7 +116,7 @@ spec:
   values:
     image:
       repository: livekit/egress
-      tag: v1.15.0
+      tag: v1.16.0
     fullnameOverride: livekit-egress
 
     # The chart reads `health_port` to declare the probes' port. No `prometheus_port`:
