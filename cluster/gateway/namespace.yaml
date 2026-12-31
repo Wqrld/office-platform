@@ -3,6 +3,7 @@ kind: Namespace
 metadata:
   name: envoy-gateway-system
   labels:
-    pod-security.kubernetes.io/enforce: baseline
+    # privileged under `loadBalancer.kind: hostPort`: baseline refuses host ports (adr/0122).
+    pod-security.kubernetes.io/enforce: ${GATEWAY_PSS}
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted

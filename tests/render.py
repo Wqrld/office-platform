@@ -182,6 +182,7 @@ def install_file(env: Mapping[str, str]) -> list[dict]:
     install.sh's variables."""
     flux, git, hr = [d for d in load_all((ROOT / "examples" / "cluster.yaml").read_text()) if d]
     e, install = env.get, env.get("INSTALL") == "true"
+    metallb = e("LB_KIND") == "metallb"
     git["spec"]["url"] = e("SOURCE_URL")
     git["spec"]["ref"] = {"tag": f"v{e('VERSION')}"}
     v = hr["spec"]["values"]
@@ -190,8 +191,8 @@ def install_file(env: Mapping[str, str]) -> list[dict]:
                     "tlsIssuer": e("TLS_ISSUER", "letsencrypt-gateway")}
     v["cluster"] = {"gateway": {"install": install, "className": e("GATEWAY_CLASS", "eg")},
                     "certManager": {"install": install},
-                    "loadBalancer": {"kind": e("LB_KIND"), "install": install,
-                                     "pool": [f"{e('GATEWAY_IP')}/32"]}}
+                    "loadBalancer": {"kind": e("LB_KIND"), "install": install and metallb,
+                                     "pool": [f"{e('GATEWAY_IP')}/32"] if metallb else []}}
     v["smtp"] = {"configured": bool(e("SMTP_HOST"))}
     v["monitoring"] = {"mode": "platform", "email": e("ALERT_EMAIL", e("ACME_EMAIL"))}
     v["source"] = {"url": e("SOURCE_URL")}

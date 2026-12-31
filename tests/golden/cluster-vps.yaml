@@ -16,8 +16,8 @@ data:
   STORAGE_CLASS: "local-path"
   GATEWAY_IP: "203.0.113.10"
   GATEWAY_CLASS: "eg"
-  LB_ANNOTATIONS: "{\"metallb.universe.tf/loadBalancerIPs\":\"203.0.113.10\"}"
-  LB_POOL: "[\"203.0.113.10/32\"]"
+  LB_ANNOTATIONS: "{}"
+  GATEWAY_PSS: "privileged"
   LOGIN_THEME: ""
   TLS_ISSUER: "letsencrypt-gateway"
   ACME_EMAIL: "ops@example.org"
@@ -184,17 +184,6 @@ metadata:
 spec:
   interval: 1h
   url: https://charts.jetstack.io
----
-# Source: control-plane/templates/sources.yaml
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: HelmRepository
-metadata:
-  name: metallb
-  namespace: flux-system
-  annotations: {helm.sh/resource-policy: keep}
-spec:
-  interval: 1h
-  url: https://metallb.github.io/metallb
 ---
 # Source: control-plane/templates/apps.yaml
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -446,44 +435,6 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: cluster-metallb
-  namespace: flux-system
-  annotations: {helm.sh/resource-policy: keep}
-spec:
-  interval: 30m
-  retryInterval: 20s
-  timeout: 10m
-  prune: true
-  wait: true
-  sourceRef: {kind: GitRepository, name: office-config}
-  path: ./cluster/metallb
-  postBuild:
-    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
----
-# Source: control-plane/templates/layers.yaml
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: cluster-metallb-config
-  namespace: flux-system
-  annotations: {helm.sh/resource-policy: keep}
-spec:
-  interval: 30m
-  retryInterval: 20s
-  timeout: 10m
-  prune: true
-  wait: true
-  sourceRef: {kind: GitRepository, name: office-config}
-  path: ./cluster/metallb/config
-  dependsOn:
-    - {name: cluster-metallb}
-  postBuild:
-    substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
----
-# Source: control-plane/templates/layers.yaml
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
   name: infra
   namespace: flux-system
   annotations: {helm.sh/resource-policy: keep}
@@ -498,7 +449,6 @@ spec:
   components: ["./cert-manager"]
   dependsOn:
     - {name: cluster-gateway-config}
-    - {name: cluster-metallb-config}
   postBuild:
     substituteFrom: [{kind: ConfigMap, name: cluster-vars}]
 ---
@@ -517,7 +467,7 @@ spec:
   wait: true
   sourceRef: {kind: GitRepository, name: office-config}
   path: ./platform
-  components: ["./overlays/size-small","./overlays/smtp-placeholder"]
+  components: ["./overlays/size-small","./overlays/smtp-placeholder","./overlays/host-port"]
   dependsOn:
     - {name: infra}
   postBuild:

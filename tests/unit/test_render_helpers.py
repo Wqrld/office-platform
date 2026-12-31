@@ -65,6 +65,8 @@ def test_install_file():
     v = hr["spec"]["values"]
     assert (v["domain"], v["size"], v["smtp"]) == ("o.example.org", "small", {"configured": False})
     assert v["cluster"]["loadBalancer"] == {"kind": "metallb", "install": True, "pool": ["10.0.0.5/32"]}
+    host = render.install_file(env | {"LB_KIND": "hostPort"})[2]["spec"]["values"]["cluster"]
+    assert host["loadBalancer"] == {"kind": "hostPort", "install": False, "pool": []} and host["gateway"]["install"]
     assert v["source"] == {"url": "https://git.example/x", "secretRef": "key"}
     assert "secretRef" not in render.install_file(env | {"SOURCE_SECRET": ""})[1]["spec"]
 

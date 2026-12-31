@@ -8,7 +8,8 @@
 # SMTP_FROM SMTP_TLS=starttls|ssl, HF_TOKEN, VERSION, SOURCE_URL (a fork; public, or with the
 # Flux git Secret SOURCE_SECRET already in flux-system),
 # SIZE=small|medium|large, STORAGE_CLASS, TLS_ISSUER, GATEWAY_CLASS, ALERT_EMAIL (default
-# ACME_EMAIL), OUT=cluster.yaml.
+# ACME_EMAIL), LB_KIND=hostPort|metallb|none (default hostPort with --k3s, none with
+# --existing), OUT=cluster.yaml.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -38,9 +39,9 @@ if [[ "$MODE" == k3s ]]; then
   export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
   GATEWAY_IP="${GATEWAY_IP:-$(curl -sf https://api.ipify.org || hostname -I | awk '{print $1}')}"
   STORAGE_CLASS="${STORAGE_CLASS:-local-path}"
-  INSTALL=true; LB_KIND=metallb
+  INSTALL=true; LB_KIND="${LB_KIND:-hostPort}"
 else
-  : "${GATEWAY_IP:?set GATEWAY_IP to the address your LoadBalancer gives the Gateway}"
+  : "${GATEWAY_IP:?set GATEWAY_IP to the address your LoadBalancer gives the Gateway, or of the node with LB_KIND=hostPort}"
   STORAGE_CLASS="${STORAGE_CLASS:-$(kubectl get sc -o jsonpath='{.items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")].metadata.name}')}"
   INSTALL="${INSTALL:-false}"; LB_KIND="${LB_KIND:-none}"
 fi

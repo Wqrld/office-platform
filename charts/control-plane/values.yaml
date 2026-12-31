@@ -21,7 +21,9 @@ cluster:
   certManager:
     install: false                # cert-manager, with enableGatewayAPI
   loadBalancer:
-    kind: metallb                 # metallb: the Gateway pinned to gateway.ip; none: the cluster allocates
+    # metallb: the Gateway pinned to gateway.ip; none: the cluster allocates; hostPort: the
+    # Gateway on the ports of the one node, whose address gateway.ip is (adr/0122)
+    kind: metallb
     install: false
     pool: []                      # for MetalLB: "10.0.0.5/32", "10.0.0.5-10.0.0.6"
 identity:

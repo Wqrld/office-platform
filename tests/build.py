@@ -5,7 +5,7 @@
 
 Builds each cluster case (the control-plane cases in tests/cases/index.yaml) as Flux would,
 into `<outdir>/<cluster>/<kustomization>.yaml`, everything read from the rendered control
-plane. Fails on a build error, on a `${VAR}` that survived substitution (Flux leaves an
+plane. Fails on a build error, when overlays/host-port misses a Gateway listener, on a `${VAR}` that survived substitution (Flux leaves an
 unknown one alone, and the app serves `docs.${BASE_DOMIAN}`), and when the app table, the
 directories under apps/ and examples/cluster.yaml disagree, when a release's chart
 source is missing (sources.yaml, apps/*/source.yaml) or not in updatecli, or when monitoring stops being a
@@ -116,6 +116,21 @@ def monitoring_is_a_leaf(built: dict[str, dict[str, list[dict]]]) -> list[str]:
     return problems
 
 
+def host_ports_match(layers: dict[str, list[dict]]) -> list[str]:
+    """adr/0122: under `kind: hostPort`, Envoy holds exactly the Gateway's listeners on the node."""
+    def one(kind):
+        return next(o for o in layers["platform"] if o["kind"] == kind)
+    envoy = one("EnvoyProxy")["spec"]["provider"]["kubernetes"]["envoyDeployment"]
+    if "patch" not in envoy:
+        return ["the EnvoyProxy has no host ports"]
+    pod = envoy["patch"]["value"]["spec"]["template"]["spec"]
+    held = {(p["hostPort"], p["containerPort"], p["protocol"]) for p in pod["containers"][0]["ports"]}
+    wanted = {(l["port"], l["port"] + 10000 * (l["port"] < 1024), "UDP" if l["protocol"] == "UDP" else "TCP")
+              for l in one("Gateway")["spec"]["listeners"]}
+    return [f"(host, container, protocol) {p} is in only one of gateway.yaml and overlays/host-port"
+            for p in sorted(held ^ wanted)]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("outdir", nargs="?", type=pathlib.Path, help="default: a temp dir")
@@ -152,6 +167,11 @@ def main() -> int:
     if problems := monitoring_is_a_leaf(built):
         return render.report(problems, "", "way(s) monitoring reaches into the other layers")
     print("   nothing depends on it, and none changes nothing else")
+
+    print("\n== host ports")
+    if problems := host_ports_match(built["vps"]):
+        return render.report(problems, "", "difference(s) between the Gateway's listeners and its host ports")
+    print("   one per listener")
 
     print("\n== unresolved substitutions")
     return render.report(leftover, f"every cluster builds, nothing unresolved\n{out}",

@@ -5,6 +5,9 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- `cluster.loadBalancer.kind: hostPort`: on a single node the Gateway takes the node's own ports, without a load balancer (adr/0122). The default stays `metallb`; existing clusters do not change.
+- `install.sh --k3s` now writes `hostPort`; `LB_KIND=metallb` installs MetalLB as before.
+
 ## 2.10.2 — 2026-12-23
 
 - Docs: yhub moves from Valkey `cache` to `broker`. A cache restart dropped its consumer group and every document save failed until yhub restarted. `+info +keys` moves with it.

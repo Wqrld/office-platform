@@ -10,6 +10,7 @@ spec:
       group: gateway.envoyproxy.io
       kind: EnvoyProxy
       name: office-gateway
+  # A listener here is also a port in ../overlays/host-port.
   listeners:
     - name: http
       protocol: HTTP

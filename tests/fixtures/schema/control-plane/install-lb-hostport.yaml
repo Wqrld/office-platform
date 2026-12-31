@@ -1,0 +1,4 @@
+# expect: only kind: metallb can be installed
+domain: example.org
+gateway: {ip: 10.0.0.5, acmeEmail: ops@example.org}
+cluster: {loadBalancer: {kind: hostPort, install: true}}

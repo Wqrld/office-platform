@@ -1,0 +1,32 @@
+# In under `cluster.loadBalancer.kind: hostPort` (adr/0122): Envoy takes the node's own ports,
+# so no LoadBalancer hands out an address. One line per listener of gateway/gateway.yaml
+# (tests/build.py checks); Envoy Gateway listens at port + 10000 for those below 1024.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target: {kind: EnvoyProxy, name: office-gateway, namespace: office-system}
+    patch: |
+      apiVersion: gateway.envoyproxy.io/v1alpha1
+      kind: EnvoyProxy
+      metadata: {name: office-gateway, namespace: office-system}
+      spec:
+        provider:
+          kubernetes:
+            envoyService: {type: ClusterIP}
+            envoyDeployment:
+              strategy: {type: Recreate}      # a second pod could not bind the ports
+              patch:
+                type: StrategicMerge
+                value:
+                  spec:
+                    template:
+                      spec:
+                        containers:
+                          - name: envoy
+                            ports:
+                              - {containerPort: 10080, hostPort: 80, protocol: TCP}
+                              - {containerPort: 10443, hostPort: 443, protocol: TCP}
+                              - {containerPort: 7881, hostPort: 7881, protocol: TCP}
+                              - {containerPort: 7882, hostPort: 7882, protocol: UDP}
+                              - {containerPort: 3478, hostPort: 3478, protocol: UDP}
+                              - {containerPort: 10025, hostPort: 25, protocol: TCP}

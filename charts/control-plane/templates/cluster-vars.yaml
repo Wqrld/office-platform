@@ -12,6 +12,7 @@ data:
   GATEWAY_IP: {{ .Values.gateway.ip | quote }}
   GATEWAY_CLASS: {{ .Values.cluster.gateway.className | quote }}
   LB_ANNOTATIONS: {{ include "platform.lbAnnotations" (list . .Values.gateway.ip) | quote }}
+  GATEWAY_PSS: {{ ternary "privileged" "baseline" (eq .Values.cluster.loadBalancer.kind "hostPort") | quote }}
   {{- with .Values.cluster.loadBalancer }}{{ if .install }}
   LB_POOL: {{ .pool | toJson | quote }}
   {{- end }}{{ end }}

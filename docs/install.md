@@ -17,8 +17,9 @@ what each one needs from you.
 
 **Fresh VPS** (`--k3s`): one machine with a public address, sized as in the README's What
 it needs table. The script installs k3s (Flannel, local-path storage, no Traefik, no
-ServiceLB) and the platform installs the rest: Envoy Gateway, cert-manager, MetalLB with
-the node's address as its pool.
+ServiceLB) and the platform installs the rest: Envoy Gateway and cert-manager. The Gateway
+takes the node's own ports (`cluster.loadBalancer.kind: hostPort`, below); `LB_KIND=metallb`
+installs MetalLB instead, with the node's address as its pool.
 
 **Existing cluster** (`--existing`): a kubeconfig with cluster-admin, and
 
@@ -27,13 +28,22 @@ the node's address as its pool.
 | A default StorageClass, or `storageClass` set | Postgres, Valkey, Garage, OpenSearch claim volumes | — |
 | Gateway API + a Gateway controller (we run Envoy Gateway) | the one entry point | `cluster.gateway.install: true` |
 | cert-manager with `enableGatewayAPI: true` | HTTP-01 is solved through our Gateway; without the flag no certificate ever issues | `cluster.certManager.install: true` |
-| A LoadBalancer provider | the Gateway's public address | `cluster.loadBalancer.install: true` (MetalLB, L2) |
+| A LoadBalancer provider | the Gateway's public address | `cluster.loadBalancer.install: true` (MetalLB, L2), or none at all: `kind: hostPort` |
 | Outbound 587 or 465 | the mail relay; 25 is usually blocked | — |
 
 `cluster.gateway.className` names your GatewayClass (`eg` by default) and
 `cluster.loadBalancer.kind: none` means your provider allocates and nothing pins an address —
 `gateway.ip` is then the address it gave you. `./preflight.py cluster.yaml` checks all of
 this against the live cluster before anything is applied.
+
+**Host ports** (`cluster.loadBalancer.kind: hostPort`, or `LB_KIND=hostPort`): for one node and
+no load balancer. Envoy takes 25, 80, 443, 7881 (TCP), 3478 and 7882 (UDP) on the node, and
+`gateway.ip` is the node's public address (adr/0122).
+- Nothing else may use those ports. Preflight sees other pods, not processes on the node: stop
+  a Postfix on 25 yourself.
+- The CNI must run the `portmap` plugin; k3s and Flannel's own manifest do.
+- With your own Envoy Gateway, `envoy-gateway-system` may not enforce Pod Security `baseline`.
+- Every Envoy rollout drops connections for a few seconds.
 
 ## 1. DNS
 

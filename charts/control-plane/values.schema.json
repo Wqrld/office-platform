@@ -108,10 +108,11 @@
           "additionalProperties": false,
           "properties": {
             "kind": {
-              "description": "metallb: the Gateway pinned to gateway.ip. none: the cluster allocates.",
+              "description": "metallb: the Gateway pinned to gateway.ip. none: the cluster allocates. hostPort: no load balancer, the Gateway takes the node's own ports; for one node, whose address gateway.ip is (adr/0122).",
               "enum": [
                 "metallb",
-                "none"
+                "none",
+                "hostPort"
               ]
             },
             "install": {

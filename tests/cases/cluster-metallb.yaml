@@ -1,0 +1,11 @@
+# cluster-vps with LB_KIND=metallb: the one case that installs MetalLB.
+domain: example.org
+storageClass: local-path
+gateway:
+  ip: 203.0.113.10
+  acmeEmail: ops@example.org
+size: small
+cluster:
+  gateway: {install: true}
+  certManager: {install: true}
+  loadBalancer: {kind: metallb, install: true, pool: ["203.0.113.10/32"]}

@@ -45,8 +45,14 @@ cases:
     release: platform
     namespace: flux-system
     description: >-
-      A fresh VPS as install.sh writes it — the platform installs Gateway, cert-manager and
-      MetalLB itself, the SMTP placeholder is in, Meet is off.
+      A fresh VPS as install.sh writes it — the platform installs Gateway and cert-manager
+      itself, the Gateway takes the node's ports, the SMTP placeholder is in, Meet is off.
+
+  - name: cluster-metallb
+    chart: control-plane
+    release: platform
+    namespace: flux-system
+    description: cluster-vps with MetalLB instead of host ports — the one case that installs it.
 
   - name: cluster-full
     chart: control-plane
