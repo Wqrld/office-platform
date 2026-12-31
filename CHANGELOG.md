@@ -5,6 +5,8 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+## 2.11.0 — 2026-12-31
+
 - `cluster.loadBalancer.kind: hostPort`: on a single node the Gateway takes the node's own ports, without a load balancer (adr/0122). The default stays `metallb`; existing clusters do not change.
 - `install.sh --k3s` now writes `hostPort`; `LB_KIND=metallb` installs MetalLB as before.
 
