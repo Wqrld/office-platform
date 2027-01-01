@@ -14,12 +14,12 @@ files.
 
 ## Pins and forks
 
-The fork's chart at git tag `v1.1.1-office.7`, path `src/helm/drive` (`wqrld-drive` in
+The fork's chart at git tag `v1.4.0-office.1`, path `src/helm/drive` (`wqrld-drive` in
 `source.yaml`); the same tag publishes both images.
 
 ### The fork
 
-Drive runs from `github.com/Wqrld/drive`: upstream `main` (release `v1.1.1`) plus document
+Drive runs from `github.com/Wqrld/drive`: upstream release `v1.4.0` plus document
 thumbnails in the right panel, a celery task that posts each ready file to the editor
 (Collabora's `/cool/convert-to/png`, or OnlyOffice's `/converter`, signed with the shared
 JWT) and stores the first page beside it (`WOPI_<EDITOR>_OPTIONS`, `ThumbnailServiceUrl`,

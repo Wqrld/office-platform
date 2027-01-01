@@ -1,0 +1,7 @@
+{
+  "docs": {"upstream": "suitenumerique/docs", "push": false, "checks": ["test-back", "lint-front", "test-front", "test-yhub"]},
+  "drive": {"upstream": "suitenumerique/drive", "push": false, "checks": ["test-back", "lint-front", "test-unit"]},
+  "calendars": {"upstream": "suiteterritoriale/calendars", "push": false, "checks": ["test-back", "lint-front", "test-front"]},
+  "projects": {"upstream": "suitenumerique/projects", "push": false, "checks": ["Continuous Integration"]},
+  "messages": {"upstream": "suiteterritoriale/messages", "push": false, "checks": ["test-back", "test-front", "test-mta-in-py"]}
+}

@@ -1,7 +1,7 @@
 # Messages: one git tag of the FORK drives the chart pin AND every image tag, like Projects —
 # the chart lives at `src/helm/messages` in the fork, and the fork's CI publishes all five
 # images from the same tag with the `v` stripped. The fork carries the MPA image and
-# MTA_OUT_EHLO_HOSTNAME (apps/messages/README.md). Pointing this at `suitenumerique/messages`
+# MTA_OUT_EHLO_HOSTNAME (apps/messages/README.md). Pointing this at `suiteterritoriale/messages`
 # before upstream publishes both would lose the spam filter and the EHLO name.
 name: "La Suite Messages"
 
@@ -25,6 +25,37 @@ sources:
         pattern: '^v[0-9]+\.[0-9]+\.[0-9]+-office\.[0-9]+$'
     transformers:
       - trimprefix: "v"
+
+# The tag exists before its images do, and stays without them if the build fails.
+conditions:
+  backend:
+    name: "messages-backend image is published"
+    kind: dockerimage
+    sourceid: image
+    spec:
+      image: "ghcr.io/wqrld/messages-backend"
+      architecture: amd64
+  frontend:
+    name: "messages-frontend image is published"
+    kind: dockerimage
+    sourceid: image
+    spec:
+      image: "ghcr.io/wqrld/messages-frontend"
+      architecture: amd64
+  mta-in-py:
+    name: "messages-mta-in-py image is published"
+    kind: dockerimage
+    sourceid: image
+    spec:
+      image: "ghcr.io/wqrld/messages-mta-in-py"
+      architecture: amd64
+  mpa:
+    name: "messages-mpa image is published"
+    kind: dockerimage
+    sourceid: image
+    spec:
+      image: "ghcr.io/wqrld/messages-mpa"
+      architecture: amd64
 
 targets:
   chart:

@@ -9,7 +9,7 @@ metadata: {name: wqrld-calendars, namespace: flux-system}
 spec:
   interval: 24h
   url: https://github.com/Wqrld/calendars
-  ref: {tag: v0.2.2}
+  ref: {tag: v0.2.0-office.1}
   ignore: |
     /*
     !/src/helm

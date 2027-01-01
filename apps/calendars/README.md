@@ -54,17 +54,18 @@ Calendars does not wait for Messages.
 The chart is written in the application's own repo at `src/helm/calendars`, which is exactly
 what `adr/0104` expects. It is **not in any upstream tag**, and the upstreaming PR is not
 open yet. So, like Projects and Messages, it comes from the fork's git tag
-(`wqrld-calendars` at `v0.2.2`, `source.yaml`) — the same
+(`wqrld-calendars` at `v0.2.0-office.1`, `source.yaml`) — the same
 tag that publishes the images — and one pin moves both.
 
 ### Pins
 
 The three image tags are stated in `release.yaml` (`apps/README.md`, Conventions) as
-`0.2.2`, without a `v` (`type=semver,pattern={{version}}` publishes `v0.2.2` as
-`…-backend:0.2.2`), and updatecli tracks the FORK's tags.
+`0.2.0-office.1`, without a `v` (`type=semver,pattern={{version}}` strips it), and updatecli
+tracks the FORK's tags.
 
-**`0.2.2` is upstream `main` at `570b5e0` plus the two commits of the chart PR**: a CI fix
-(`35d4ce0`) and the chart (`8a9c25d`). The fork's `main` is exactly that branch.
+**`0.2.0-office.1` is upstream `main` at `570b5e0`, nine commits after `v0.2.0`, plus two
+commits**: a CI fix and the chart. It is the same code as the fork's earlier `0.2.2`. The
+fork's `office` branch moves to the next release that contains that base (`docs/forks.md`).
 
 **The registry is the fork's, and has to be.** The backend probes are both on
 `/__heartbeat__/`, upstream's own endpoint (a database check, upstream #150). No upstream
@@ -145,9 +146,9 @@ table fills up, not after.
 
 ## Upstream PRs
 
-**The chart PR is not open yet.** It is the fork's `main`: upstream `main` plus a CI fix and
-the chart. When it lands and upstream cuts a release carrying both, the `wqrld-calendars`
-GitRepository's url becomes `github.com/suitenumerique/calendars` at that tag, the three
+**The chart PR is not open yet.** It is the fork's `office` branch: upstream plus a CI fix
+and the chart. When it lands and upstream cuts a release carrying both, the `wqrld-calendars`
+GitRepository's url becomes `github.com/suiteterritoriale/calendars` at that tag, the three
 image tags move, and the repositories go back to `suitenumerique`. Nothing else changes.
 
 ### Chart changes found while integrating

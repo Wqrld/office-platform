@@ -19,18 +19,12 @@ spec:
     disableWaitForJobs: true
     remediation:
       retries: 0
-  postRenderers:
-    - kustomize:
-        patches:
-          - target: {kind: Deployment, name: docs-celery-worker}
-            patch: |
-              - {op: add, path: /spec/template/spec/containers/0/livenessProbe/periodSeconds, value: 300}
   valuesFrom: [{kind: ConfigMap, name: docs-sizes, valuesKey: "${SIZE}"}]
   values:
     # The fork's images, one tag with the chart (README.md, The fork).
     image:
       repository: ghcr.io/wqrld/docs-backend
-      tag: v6.0.4-office.4
+      tag: v6.2.0-office.1
 
     ingress: {enabled: false}
     ingressAdmin: {enabled: false}
@@ -92,6 +86,7 @@ spec:
         CONVERSION_API_ENDPOINT: convert
         CONVERSION_API_CONTENT_FIELD: content
         CONVERSION_API_SECURE: "false"
+        NUM_PROXIES: "1"                 # the Gateway: anonymous throttles key on the client address
         AI_FEATURE_ENABLED: "false"
         CACHES_DEFAULT_TIMEOUT: "30"
         SESSION_COOKIE_AGE: "43200"
@@ -109,9 +104,6 @@ spec:
         SPECTACULAR_SETTINGS_ENABLE_DJANGO_DEPLOY_CHECK: "false"
         # A theme edit is invisible until this expires or the key is deleted (README.md).
         THEME_CUSTOMIZATION_CACHE_TIMEOUT: "86400"
-
-      celery:
-        probes: {readiness: null, liveness: {timeoutSeconds: 30}}
 
       createsuperuser:
         command:
@@ -211,7 +203,7 @@ spec:
               link: {label: MIT licence, href: "https://github.com/suitenumerique/docs/blob/main/LICENSE"}
 
     frontend:
-      image: {repository: ghcr.io/wqrld/docs-frontend, tag: v6.0.4-office.4}
+      image: {repository: ghcr.io/wqrld/docs-frontend, tag: v6.2.0-office.1}
       pdb: {enabled: false}
       securityContext: *readOnly
       persistence: *tmp
@@ -222,7 +214,7 @@ spec:
         PUBLISH_AS_MIT: "false"
 
     yProvider:
-      image: {repository: ghcr.io/wqrld/docs-y-provider, tag: v6.0.4-office.4}
+      image: {repository: ghcr.io/wqrld/docs-y-provider, tag: v6.2.0-office.1}
       pdb: {enabled: false}
       securityContext: *readOnly
       persistence: *tmp
@@ -237,7 +229,7 @@ spec:
     # stream and its own database, `yhub` on the docs role's cluster (charts/platform-tenants).
     # Its schema is made by the init-db job the chart runs before it starts.
     yhub:
-      image: {repository: ghcr.io/wqrld/docs-yhub, tag: v6.0.4-office.4}
+      image: {repository: ghcr.io/wqrld/docs-yhub, tag: v6.2.0-office.1}
       pdb: {enabled: false}          # the surround owns the budget (sizes/platform-large.yaml)
       securityContext: *readOnly
       persistence: *tmp

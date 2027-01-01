@@ -15,6 +15,37 @@ sources:
         kind: regex
         pattern: '^v\d+\.\d+\.\d+-office\.\d+$'
 
+# The tag exists before its images do, and stays without them if the build fails.
+conditions:
+  backend:
+    name: "docs-backend image is published"
+    kind: dockerimage
+    sourceid: docs
+    spec:
+      image: "ghcr.io/wqrld/docs-backend"
+      architecture: amd64
+  frontend:
+    name: "docs-frontend image is published"
+    kind: dockerimage
+    sourceid: docs
+    spec:
+      image: "ghcr.io/wqrld/docs-frontend"
+      architecture: amd64
+  y-provider:
+    name: "docs-y-provider image is published"
+    kind: dockerimage
+    sourceid: docs
+    spec:
+      image: "ghcr.io/wqrld/docs-y-provider"
+      architecture: amd64
+  yhub:
+    name: "docs-yhub image is published"
+    kind: dockerimage
+    sourceid: docs
+    spec:
+      image: "ghcr.io/wqrld/docs-yhub"
+      architecture: amd64
+
 targets:
   # Anchored to the repository url, so the pattern cannot match any other source.
   chart:

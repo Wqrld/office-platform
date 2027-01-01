@@ -22,7 +22,7 @@ spec:
     # The fork's image, until upstream tags both patches (README.md, Pins).
     image:
       repository: ghcr.io/wqrld/projects
-      tag: "1.3.1"
+      tag: "1.4.0-office.1"
 
     ingress: {enabled: false}
 

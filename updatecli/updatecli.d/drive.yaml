@@ -15,6 +15,23 @@ sources:
         kind: regex
         pattern: '^v\d+\.\d+\.\d+-office\.\d+$'
 
+# The tag exists before its images do, and stays without them if the build fails.
+conditions:
+  backend:
+    name: "drive-backend image is published"
+    kind: dockerimage
+    sourceid: drive
+    spec:
+      image: "ghcr.io/wqrld/drive-backend"
+      architecture: amd64
+  frontend:
+    name: "drive-frontend image is published"
+    kind: dockerimage
+    sourceid: drive
+    spec:
+      image: "ghcr.io/wqrld/drive-frontend"
+      architecture: amd64
+
 targets:
   chart:
     name: "GitRepository tag"

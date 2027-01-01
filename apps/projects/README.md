@@ -62,7 +62,7 @@ chart and image move together.
 ### Pins
 
 The image is the fork's (`Wqrld/projects`), tagged without a `v` like upstream's CI does
-(`v1.3.1` publishes `1.3.1`), until upstream carries both image patches (Upstream PRs, 2
+(`v1.4.0-office.1` publishes `1.4.0-office.1`), until upstream carries both image patches (Upstream PRs, 2
 and 3). updatecli tracks the fork's tags
 (`updatecli/updatecli.d/projects.yaml`); when upstream releases them, the repository goes
 back to `docker.io/lasuite/projects`.
@@ -100,13 +100,14 @@ kubectl -n office-data exec -it office-pg-1 -- psql projects \
 
 ## Upstream PRs
 
-One upstreaming PR carries the three changes below; the fork runs them now.
+No PR is open yet. The fork's `office` branch carries the changes below, one commit each
+(`docs/forks.md`).
 
-**When the PR lands:** the `GitRepository`'s url becomes `github.com/suitenumerique/projects`
+**When they land:** the `GitRepository`'s url becomes `github.com/suitenumerique/projects`
 at the tag that carries the chart; the image goes back to `docker.io/lasuite/projects` once
 upstream releases changes 2 and 3 (Pins).
 
-### Upstream changes (the PR)
+### Upstream changes
 
 1. **The chart**, `src/helm/projects`. One deliberate divergence from Docs': the `envFrom`
    example says `secretRef:`, not `secret:` (`apps/README.md`, Conventions; Calendars'

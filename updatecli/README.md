@@ -28,7 +28,7 @@ Run both from the repository root — target paths are relative to the working d
 | OnlyOffice image tag | `apps/onlyoffice/documentserver.yaml` | Docker Hub tags |
 | whisperx image tag | `apps/meet/whisperx.yaml` | `suitenumerique/meet-whisperx` git tags |
 | Find chart commit + image | `apps/find/source.yaml`, `apps/find/release.yaml` | `suitenumerique/find` main, image digest |
-| Calendars chart + image tags ×3 | `apps/calendars/release.yaml` | our Helm repo, the fork's git tags |
+| Calendars chart + image tags ×3 | `apps/calendars/source.yaml`, `apps/calendars/release.yaml` | `Wqrld/calendars` `v*-office.*` git tags |
 
 Each git pin lives in its app's `apps/<app>/source.yaml`, and each pattern is still
 **anchored to the repository URL**: when they shared one file, an unanchored `ref: {tag:

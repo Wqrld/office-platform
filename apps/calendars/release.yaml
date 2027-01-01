@@ -39,7 +39,7 @@ spec:
     # upstream's run as root (README.md, Pins).
     image:
       repository: ghcr.io/wqrld/calendars-backend
-      tag: "0.2.2"
+      tag: "0.2.0-office.1"
 
     ingress: {enabled: false}
     ingressAdmin: {enabled: false}
@@ -142,7 +142,7 @@ spec:
     frontend:
       image:
         repository: ghcr.io/wqrld/calendars-frontend
-        tag: "0.2.2"
+        tag: "0.2.0-office.1"
       pdb: {enabled: false}
       # NET_BIND_SERVICE only so the image's file-capability caddy can exec at all; it listens
       # on :8080. Remove when the image drops it (README.md, Gotchas). Caddy writes its XDG
@@ -164,7 +164,7 @@ spec:
     caldav:
       image:
         repository: ghcr.io/wqrld/calendars-caldav
-        tag: "0.2.2"
+        tag: "0.2.0-office.1"
       pdb: {enabled: false}
 
       # www-data, not the chart's root: the postRenderers sysctl lets it bind :80. Also the

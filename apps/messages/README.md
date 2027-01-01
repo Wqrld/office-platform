@@ -3,7 +3,7 @@
 ## What runs
 
 `messages.${BASE_DOMAIN}` — shared and personal mailboxes, collaborative inbox. La Suite's
-Messages (`suitenumerique/messages`): Django and Celery like Docs, plus the two things no
+Messages (`suiteterritoriale/messages`): Django and Celery like Docs, plus the two things no
 other app here has — an inbound MTA on port 25, and outbound delivery straight to every
 recipient's MX.
 
@@ -100,7 +100,7 @@ the same tag that publishes the five images, so chart and images move together.
 ### Pins
 
 The fork (`Wqrld/messages`), tagged `vX.Y.Z-office.N` so its tags never collide with
-upstream's — `v0.9.0-office.1` today; the images carry the tag without the `v`. updatecli
+upstream's — `v0.10.0-office.1` today; the images carry the tag without the `v`. updatecli
 tracks the fork's tags (`updatecli/updatecli.d/messages.yaml`) and moves the chart pin and
 all five image tags. The fork's patches are the PR's, listed under Upstream PRs.
 
@@ -172,13 +172,14 @@ Everything for a login client (Projects' README), plus mail:
 
 ## Upstream PRs
 
-One upstreaming PR carries the five changes below; the fork runs them now.
+No PR is open yet. The fork's `office` branch carries the changes below as five commits, one
+per PR to open (`docs/forks.md`).
 
-**When the PR lands:** the `GitRepository`'s url becomes `github.com/suitenumerique/messages`
+**When they land:** the `GitRepository`'s url becomes `github.com/suiteterritoriale/messages`
 at the tag that carries the chart, and the images go back to `ghcr.io/suitenumerique/…`
 once upstream publishes the MPA and has patch 5.
 
-### Upstream changes (the PR)
+### Upstream changes
 
 1. **The chart**, `src/helm/messages`. Divergences from Docs': the `envFrom` example says
    `secretRef:` (as Projects'); the MTA listens on 2525 in the pod — the chart drops every

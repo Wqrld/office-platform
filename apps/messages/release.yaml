@@ -31,7 +31,7 @@ spec:
     # The fork's images, one tag for all five (README.md, Pins).
     image:
       repository: ghcr.io/wqrld/messages-backend
-      tag: "0.9.0-office.1"
+      tag: "0.10.0-office.1"
 
     ingress: {enabled: false}
     ingressAdmin: {enabled: false}
@@ -119,7 +119,7 @@ spec:
     frontend:
       image:
         repository: ghcr.io/wqrld/messages-frontend
-        tag: "0.9.0-office.1"
+        tag: "0.10.0-office.1"
       pdb: {enabled: false}
       securityContext: &readOnly {readOnlyRootFilesystem: true}
       # Caddy keeps its autosave and storage under $HOME.
@@ -135,7 +135,7 @@ spec:
       enabled: true
       image:
         repository: ghcr.io/wqrld/messages-mta-in-py
-        tag: "0.9.0-office.1"
+        tag: "0.10.0-office.1"
       pdb: {enabled: false}
       securityContext: *readOnly
       persistence: *tmp
@@ -162,7 +162,7 @@ spec:
       enabled: true
       image:
         repository: ghcr.io/wqrld/messages-mpa
-        tag: "0.9.0-office.1"
+        tag: "0.10.0-office.1"
       pdb: {enabled: false}
       securityContext: *readOnly
       # rspamd's maps, cache, pid and sockets, nginx's temp paths, start.sh's servers.conf.

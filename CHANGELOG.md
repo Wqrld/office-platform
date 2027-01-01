@@ -5,6 +5,10 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- Docs 6.2.0, Drive 1.4.0, Projects 1.4.0 and Messages 0.10.0, from the forks' new `office` branches. Calendars is the same code, retagged `v0.2.0-office.1`. **Back up PostgreSQL first**: Docs and Projects migrate their databases, and Docs' migration lowercases stored emails and drops duplicate invitations, so going back needs a restore.
+- Docs: `NUM_PROXIES: "1"`, so anonymous throttles count per client address. The Celery probe workaround is gone; upstream's probes are cheap now.
+- The forks get a nightly sync onto the latest upstream release (`forks/`, `docs/forks.md`), off for every fork until it is switched on. Pins still move only by a merged bump, which updatecli now proposes once the tag's images exist.
+
 ## 2.11.0 — 2026-12-31
 
 - `cluster.loadBalancer.kind: hostPort`: on a single node the Gateway takes the node's own ports, without a load balancer (adr/0122). The default stays `metallb`; existing clusters do not change.

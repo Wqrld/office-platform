@@ -55,7 +55,7 @@ jobs:
       - name: every named path exists
         run: ./tests/refs.py
       - name: shellcheck   # comes with the runner image
-        run: shellcheck install.sh release.sh tests/*.sh platform/identity/vendor/keycloak-operator/update.sh
+        run: shellcheck install.sh release.sh forks/*.sh tests/*.sh platform/identity/vendor/keycloak-operator/update.sh
 
   build:
     name: flux build + kubeconform
