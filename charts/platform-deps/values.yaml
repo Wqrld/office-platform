@@ -86,7 +86,7 @@ oidc:
   realm: office
   idHost: id                       # <idHost>.<baseDomain> is the browser-facing issuer
   internalUrl: http://keycloak-service.office-identity.svc.cluster.local:8080
-  host: ""                         # redirect host; defaults to <app>.<baseDomain>
+  host: ""                         # the app's full hostname, ${HOST_<APP>}; `discovery` needs none
   scopes: [openid, email, profile] # `profile`, or every display name is an email address
   clientSecretKey: ""              # defaults to oidc-client-<client>
   refreshInterval: 1h

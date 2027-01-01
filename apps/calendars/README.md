@@ -2,7 +2,7 @@
 
 ## What runs
 
-`calendars.${BASE_DOMAIN}` — shared calendars, meeting scheduling, and a CalDAV endpoint
+`${HOST_CALENDARS}` — shared calendars, meeting scheduling, and a CalDAV endpoint
 real clients (Thunderbird, iOS, Evolution) can subscribe to. The usual three releases
 (`apps/README.md`): `calendars-deps`, `calendars`, `calendars-platform`.
 
@@ -40,7 +40,7 @@ With Messages on too, `with-messages/` (the app table's `with`) turns on
 `FEATURE_MESSAGES_INTEGRATION`: a user's Messages mailboxes get calendars of their own, and
 an invitation from one is sent through Messages' API from that mailbox, DKIM-signed for its
 domain. A standalone calendar's invitations still go through the relay. Calendars calls
-`https://messages.${BASE_DOMAIN}/api/v1.0/…` (`provisioning/mailboxes/`, `submit/`) with
+`https://${HOST_MESSAGES}/api/v1.0/…` (`provisioning/mailboxes/`, `submit/`) with
 `X-API-Key` and `X-Channel-Id` from `calendars-messages`, which `calendars-deps` reads out of
 `messages-service-tokens` in office-data; the channel itself is Messages' side
 (`apps/messages/README.md`, Calendars). Public url, so the egress is the `external: 443`
@@ -83,7 +83,7 @@ in values, so an upstream image starts too.
 
 ## Install order / first admin
 
-**The certificate.** `calendars.${BASE_DOMAIN}` must be in the SAN list before the
+**The certificate.** `${HOST_CALENDARS}` must be in the SAN list before the
 hostname is used, or the Gateway serves the wrong certificate and every call — browser and
 CalDAV client alike — fails the handshake. It is in the same commit for that reason.
 
@@ -113,6 +113,14 @@ plane's (`apps/README.md`, The switcher), served fresh, so nothing to flush.
   caps. The image no longer ships the capability (chart change 8), so this can go.
 - **Invitation and RSVP mail is sent by the Dramatiq worker**, which reads only the shared
   `backend.envFrom`/`envVars`, not `backend.django.*`; `calendars-smtp` is attached there.
+- **A theme edit (`backend.themeCustomization`, the home page footer) shows after up to 24
+  hours**: Django caches the file in Valkey, and a restart does not clear it. To force it,
+  once the new pod is up:
+
+  ```
+  kubectl -n office-calendars exec deploy/calendars-backend -- python manage.py shell -c \
+    "from django.core.cache import cache; print(cache.delete_pattern('theme_customization_*'))"
+  ```
 
 ### Single-tenant on purpose
 

@@ -11,11 +11,11 @@ docs/app-inventory.md "livekit — the Gateway API exception".
 
 | What | Address | Why |
 |---|---|---|
-| Signaling (`wss://livekit.${BASE_DOMAIN}`) | the Gateway, like every app | that is where the certificate is; Meet hands the browser this URL (`LIVEKIT_API_URL`) |
+| Signaling (`wss://${HOST_LIVEKIT}`) | the Gateway, like every app | that is where the certificate is; Meet hands the browser this URL (`LIVEKIT_API_URL`) |
 | Media: ICE/UDP 7882, ICE/TCP 7881, TURN/UDP 3478 | the Gateway's L4 listeners, via a TCPRoute and two UDPRoutes (surround.yaml, adr/0113) | Envoy proxies each client session to the pod; the SFU sees a NAT it already expects |
 | LiveKit → Meet webhooks, egress → LiveKit | in-cluster Services | nothing in those paths needs to leave the cluster |
 
-DNS: `livekit.${BASE_DOMAIN}` and `turn.${BASE_DOMAIN}` both → Gateway; the wildcard
+DNS: `${HOST_LIVEKIT}` and `turn.${BASE_DOMAIN}` both → Gateway; the wildcard
 covers them. `./dns.py default --check` knows about both.
 
 **No TURN/TLS.** TURN over TLS wants :443, which Envoy terminates for every app; a
@@ -52,7 +52,7 @@ No admin account. After an install, verify:
 ```sh
 kubectl -n office-system get gateway office -o jsonpath='{.status.listeners[*].name}'   # rtc-tcp rtc-udp turn-udp among them
 kubectl -n office-livekit get tcproute,udproute                                        # all Accepted
-curl -s https://livekit.${BASE_DOMAIN}                    # OK
+curl -s https://${HOST_LIVEKIT}                    # OK
 kubectl -n office-livekit logs deploy/livekit | head       # "starting LiveKit server", nodeIP ${GATEWAY_IP}
 ```
 In a call, `chrome://webrtc-internals` shows the selected candidate pair against

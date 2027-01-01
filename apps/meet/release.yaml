@@ -95,20 +95,20 @@ spec:
         GUNICORN_CMD_ARGS: --no-control-socket
         # Only the public name: SECURE_SSL_REDIRECT 301s plain http, so LiveKit's webhook
         # and the summary service's hook call it too.
-        DJANGO_ALLOWED_HOSTS: meet.${BASE_DOMAIN}
-        DJANGO_CSRF_TRUSTED_ORIGINS: https://meet.${BASE_DOMAIN}
-        DJANGO_CORS_ALLOWED_ORIGINS: https://meet.${BASE_DOMAIN}
+        DJANGO_ALLOWED_HOSTS: ${HOST_MEET}
+        DJANGO_CSRF_TRUSTED_ORIGINS: https://${HOST_MEET}
+        DJANGO_CORS_ALLOWED_ORIGINS: https://${HOST_MEET}
         DJANGO_SUPERUSER_EMAIL: admin@${BASE_DOMAIN}
         DJANGO_LANGUAGE_CODE: nl-nl
         DJANGO_EMAIL_BRAND_NAME: Office
-        DJANGO_EMAIL_APP_BASE_URL: https://meet.${BASE_DOMAIN}
+        DJANGO_EMAIL_APP_BASE_URL: https://${HOST_MEET}
         # The backend's own Celery: nothing in the transcript path uses it (deps.yaml).
         CELERY_ENABLED: "false"
         # Upstream's public-service default is true: here only signed-in users make rooms.
         ALLOW_UNREGISTERED_ROOMS: "false"
 
         # ---- LiveKit. PUBLIC, because the browser gets it too; the backend hairpins.
-        LIVEKIT_API_URL: https://livekit.${BASE_DOMAIN}
+        LIVEKIT_API_URL: https://${HOST_LIVEKIT}
         LIVEKIT_FORCE_WSS_PROTOCOL: "true"
 
         # ---- Transcripts: this pair puts the button in the UI. No `screen_recording`: a
@@ -119,11 +119,11 @@ spec:
         RECORDING_WORKER_CLASSES: '{"transcript": "core.recording.worker.services.AudioCompositeEgressService"}'
         # `/recording/<id>`, SINGULAR (routes.ts): the link atop each transcript document,
         # whose download is the media proxy (surround.yaml).
-        RECORDING_DOWNLOAD_BASE_URL: https://meet.${BASE_DOMAIN}/recording
+        RECORDING_DOWNLOAD_BASE_URL: https://${HOST_MEET}/recording
         SUMMARY_SERVICE_VERSION: "2"
         SUMMARY_SERVICE_ENDPOINT: http://meet-summary/api/v2/async-jobs/transcribe/
         # What the transcript panel shows as "your transcript will be sent to".
-        FRONTEND_TRANSCRIPTION_DESTINATION: https://docs.${BASE_DOMAIN}
+        FRONTEND_TRANSCRIPTION_DESTINATION: https://${HOST_DOCS}
 
         SESSION_COOKIE_AGE: "43200"
         LOGGING_LEVEL_LOGGERS_APP: INFO
@@ -208,7 +208,7 @@ spec:
         LLM_MODEL: disabled
         # Owned by whoever started it; the other end is `docs-meet` (apps/docs/deps.yaml).
         IS_LASUITE_DOCS_INTEGRATION_ENABLED: "true"
-        LASUITE_DOCS_BASE_URL: https://docs.${BASE_DOMAIN}
+        LASUITE_DOCS_BASE_URL: https://${HOST_DOCS}
 
     # `transcribe-queue`: download, ffmpeg (the pipeline's memory peak), whisperx, Docs.
     celeryTranscribe:

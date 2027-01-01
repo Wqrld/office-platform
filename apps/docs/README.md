@@ -2,7 +2,7 @@
 
 ## What runs
 
-`docs.${BASE_DOMAIN}`: DINUM's Docs (`impress`) — the Django backend, its Celery worker,
+`${HOST_DOCS}`: DINUM's Docs (`impress`) — the Django backend, its Celery worker,
 the frontend, the `yProvider` (the conversion service only), `yhub` (the collaboration
 server: websocket, documents, its own `yhub` database, adr/0118), and three Jobs (`migrate`,
 `createsuperuser`, and the search-flags Job below), with the `yhub-init-db` Job. The usual three releases

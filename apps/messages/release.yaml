@@ -70,13 +70,13 @@ spec:
         GUNICORN_CMD_ARGS: --no-control-socket
         # `messages-backend` is the Host the MTA's recipient checks and deliveries arrive
         # with (mta-in below); without it every inbound message is a 400 and a 451.
-        DJANGO_ALLOWED_HOSTS: messages.${BASE_DOMAIN},messages-backend
-        DJANGO_CSRF_TRUSTED_ORIGINS: https://messages.${BASE_DOMAIN}
+        DJANGO_ALLOWED_HOSTS: ${HOST_MESSAGES},messages-backend
+        DJANGO_CSRF_TRUSTED_ORIGINS: https://${HOST_MESSAGES}
         DJANGO_SUPERUSER_EMAIL: admin@${BASE_DOMAIN}
         DJANGO_EMAIL_BRAND_NAME: Office
-        LOGIN_REDIRECT_URL: https://messages.${BASE_DOMAIN}
-        LOGIN_REDIRECT_URL_FAILURE: https://messages.${BASE_DOMAIN}
-        LOGOUT_REDIRECT_URL: https://messages.${BASE_DOMAIN}
+        LOGIN_REDIRECT_URL: https://${HOST_MESSAGES}
+        LOGIN_REDIRECT_URL_FAILURE: https://${HOST_MESSAGES}
+        LOGOUT_REDIRECT_URL: https://${HOST_MESSAGES}
         # On a 401, retry OIDC silently before showing the login page (as Drive's).
         FRONTEND_SILENT_LOGIN_ENABLED: "true"
 
@@ -94,7 +94,7 @@ spec:
         SPAM_CONFIG: '{"rspamd_url": "http://messages-mpa:8010/_api"}'
 
         # THE GAUFRE, as Calendars' (apps/README.md, The switcher).
-        FRONTEND_LAGAUFRE_WIDGET_CONFIG: '{"api_url": "https://messages.${BASE_DOMAIN}/custom/services.json", "path": "https://messages.${BASE_DOMAIN}/custom/gaufre.js"}'
+        FRONTEND_LAGAUFRE_WIDGET_CONFIG: '{"api_url": "https://${HOST_MESSAGES}/custom/services.json", "path": "https://${HOST_MESSAGES}/custom/gaufre.js"}'
 
         # The other two storages share the app's one bucket; their keys do not collide.
         STORAGE_MESSAGE_IMPORTS_ENDPOINT_URL: {secretKeyRef: {name: messages-s3, key: AWS_S3_ENDPOINT_URL}}

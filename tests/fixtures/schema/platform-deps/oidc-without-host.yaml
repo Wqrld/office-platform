@@ -1,0 +1,4 @@
+# expect: oidc.host is required
+app: nohost
+baseDomain: example.test
+oidc: {enabled: true}

@@ -2,11 +2,12 @@
 # `post_save` signal and the restored documents have not been saved since, so without this
 # run search finds only documents edited after Find came up.
 #
-#   BASE_DOMAIN="$(kubectl -n flux-system get cm cluster-vars -o jsonpath='{.data.BASE_DOMAIN}')" \
-#     envsubst '$BASE_DOMAIN' < docs/reindex-docs.yaml | kubectl apply -f -
+#   var() { kubectl -n flux-system get cm cluster-vars -o jsonpath="{.data.$1}"; }
+#   HOST_DOCS="$(var HOST_DOCS)" HOST_FIND="$(var HOST_FIND)" \
+#     envsubst '$HOST_DOCS $HOST_FIND' < docs/reindex-docs.yaml | kubectl apply -f -
 #
 # The substitution is not optional: Flux would have done it, and a bare `kubectl apply`
-# leaves a literal ${BASE_DOMAIN} in INDEXING_URL, which fails DNS at run time.
+# leaves a literal ${HOST_FIND} in INDEXING_URL, which fails DNS at run time.
 #
 # APPLIED BY HAND, never from apps/docs: Flux health-checks every object it applies, so
 # a failed backfill would stall Docs' whole Kustomization — it did, once.
@@ -54,13 +55,13 @@ spec:
             - name: DJANGO_CONFIGURATION
               value: Production
             - name: DJANGO_ALLOWED_HOSTS
-              value: docs.${BASE_DOMAIN}
+              value: ${HOST_DOCS}
             - name: SEARCH_INDEXER_CLASS
               value: core.services.search_indexers.FindDocumentIndexer
             - name: INDEXING_URL
-              value: https://find.${BASE_DOMAIN}/api/v1.0/documents/index/
+              value: https://${HOST_FIND}/api/v1.0/documents/index/
             - name: SEARCH_URL
-              value: https://find.${BASE_DOMAIN}/api/v1.0/documents/search/
+              value: https://${HOST_FIND}/api/v1.0/documents/search/
           resources:
             requests: {cpu: 100m, memory: 512Mi}
             limits: {memory: 2Gi}

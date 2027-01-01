@@ -22,7 +22,7 @@ patches:
         value: onlyoffice
       - op: add
         path: /spec/values/backend/envVars/WOPI_ONLYOFFICE_DISCOVERY_URL
-        value: https://onlyoffice.${BASE_DOMAIN}/hosting/discovery
+        value: https://${HOST_ONLYOFFICE}/hosting/discovery
       # Document thumbnails, the fork's feature (README.md, The fork). OnlyOffice fetches
       # the file back from WOPI_SRC_BASE_URL, Drive's public name.
       - op: add

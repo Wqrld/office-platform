@@ -2,15 +2,13 @@
 # template touching a branch no live app uses still has a golden to break.
 app: full
 tenant: office
-baseDomain: example.org
+hostname: full.example.org
 
 routes:
-  - host: full
-    backend: {name: full-frontend, port: 80}
+  - backend: {name: full-frontend, port: 80}
     paths: [/]
 
   - name: api
-    host: full
     backend: {name: full-backend, port: 80}
     paths: [/api, /admin]
     # deny is evaluated ahead of paths and carries no backendRef, so an unresolved filter

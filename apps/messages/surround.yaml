@@ -11,7 +11,7 @@ spec:
   valuesFrom: [{kind: ConfigMap, name: messages-sizes, valuesKey: "platform-${SIZE}"}]
   values:
     app: messages
-    baseDomain: ${BASE_DOMAIN}
+    hostname: ${HOST_MESSAGES}
 
     routes:
       # The SPA, and through its Caddy the admin and the health checks.

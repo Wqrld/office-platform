@@ -22,6 +22,7 @@ smtp:
   env: django-prefixed
 
 oidc:
+  host: docs.example.org
   enabled: true
 
 # Draw names match the objects already in the cluster, so adopting them is a no-op. A

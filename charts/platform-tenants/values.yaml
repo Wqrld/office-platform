@@ -14,7 +14,6 @@ valkeyAcl:
 
 legacyValkeyUsers: [docs]        # drawn before per-app generation; a re-draw logs users out
 
-domain: ""                       # ${BASE_DOMAIN}; the clients' URLs are https://<app>.<domain>
 objectStore: garage              # ${S3_MODE}; grants only exist when the platform runs the store
 tenant: office                   # apps live in <tenant>-<app>
 namespaces: {data: office-data, identity: office-identity}

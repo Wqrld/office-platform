@@ -9,7 +9,7 @@ spec:
   valuesFrom: [{kind: ConfigMap, name: forms-sizes, valuesKey: "platform-${SIZE}"}]
   values:
     app: forms
-    baseDomain: ${BASE_DOMAIN}
+    hostname: ${HOST_FORMS}
 
     routes:
       # The SPA, including the public respond pages under /f.

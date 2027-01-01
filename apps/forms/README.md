@@ -2,7 +2,7 @@
 
 ## What runs
 
-`forms.${BASE_DOMAIN}` — forms and surveys, with a public respond page at `/f/<slug>` and
+`${HOST_FORMS}` — forms and surveys, with a public respond page at `/f/<slug>` and
 answers collected in Postgres. A third-party proposal for La Suite (`wqrld/forms`), shaped
 like Drive: Django + Celery behind a static Next.js frontend.
 

@@ -47,6 +47,7 @@ smtp:
   refreshInterval: 30m
 
 oidc:
+  host: full.example.org
   enabled: true
   createUser: false              # NOT the default
   storeRefreshToken: true

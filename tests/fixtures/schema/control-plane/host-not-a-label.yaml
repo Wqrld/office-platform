@@ -1,0 +1,5 @@
+# expect: does not match pattern
+# One label under the domain: a wildcard record covers no deeper name.
+domain: example.org
+gateway: {ip: 10.0.0.5, acmeEmail: ops@example.org}
+hosts: {calendars: cal.team}

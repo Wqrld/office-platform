@@ -22,7 +22,7 @@ spec:
     # storeRefreshToken: search forwards the user's access token to Find, and `search` is
     # decorated with `@conditional_refresh_oidc_token`, a no-op without it — so 5 minutes
     # after login the token introspects as inactive and search falls back to titles.
-    oidc: {enabled: true, storeRefreshToken: true}
+    oidc: {enabled: true, host: "${HOST_DOCS}", storeRefreshToken: true}
 
     smtp: {enabled: true}
 

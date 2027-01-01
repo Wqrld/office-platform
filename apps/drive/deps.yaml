@@ -23,7 +23,7 @@ spec:
       # the browser uses. Published for the `/drive/` prefix only.
       publicEndpoint: https://s3.${BASE_DOMAIN}
 
-    oidc: {enabled: true}
+    oidc: {enabled: true, host: "${HOST_DRIVE}"}
 
     # Same EMAIL_* spelling as Docs.
     smtp: {enabled: true}

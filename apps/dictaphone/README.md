@@ -2,7 +2,7 @@
 
 ## What runs
 
-`transcripts.${BASE_DOMAIN}` — upload or record audio, get a transcript, push it to Docs. Off
+`${HOST_DICTAPHONE}` — upload or record audio, get a transcript, push it to Docs. Off
 by default (`apps: {dictaphone: true}`); it needs Meet, whose summary service transcribes
 (adr/0121), and Docs.
 

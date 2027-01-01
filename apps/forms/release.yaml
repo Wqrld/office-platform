@@ -63,20 +63,20 @@ spec:
         DJANGO_CONFIGURATION: Production
         # gunicorn 25's control socket defaults to $HOME/.gunicorn (apps/drive/release.yaml).
         GUNICORN_CMD_ARGS: --no-control-socket
-        DJANGO_ALLOWED_HOSTS: forms.${BASE_DOMAIN}
-        DJANGO_CSRF_TRUSTED_ORIGINS: https://forms.${BASE_DOMAIN}
+        DJANGO_ALLOWED_HOSTS: ${HOST_FORMS}
+        DJANGO_CSRF_TRUSTED_ORIGINS: https://${HOST_FORMS}
         DJANGO_SUPERUSER_EMAIL: admin@${BASE_DOMAIN}
         DJANGO_EMAIL_BRAND_NAME: Office
-        DJANGO_EMAIL_URL_APP: https://forms.${BASE_DOMAIN}
+        DJANGO_EMAIL_URL_APP: https://${HOST_FORMS}
         DJANGO_LANGUAGE_CODE: nl-nl
         # One proxy in front: the Gateway. The respond endpoint's per-IP throttles read
         # X-Forwarded-For this many entries deep.
         DJANGO_NUM_PROXIES: "1"
 
-        LOGIN_REDIRECT_URL: https://forms.${BASE_DOMAIN}
-        LOGIN_REDIRECT_URL_FAILURE: https://forms.${BASE_DOMAIN}
-        LOGOUT_REDIRECT_URL: https://forms.${BASE_DOMAIN}
-        OIDC_REDIRECT_ALLOWED_HOSTS: forms.${BASE_DOMAIN}
+        LOGIN_REDIRECT_URL: https://${HOST_FORMS}
+        LOGIN_REDIRECT_URL_FAILURE: https://${HOST_FORMS}
+        LOGOUT_REDIRECT_URL: https://${HOST_FORMS}
+        OIDC_REDIRECT_ALLOWED_HOSTS: ${HOST_FORMS}
 
         AWS_S3_SIGNATURE_VERSION: s3v4
 
@@ -120,8 +120,8 @@ spec:
           waffle:
             label: Office
             showMoreLimit: 9
-            widgetPath: https://forms.${BASE_DOMAIN}/custom/gaufre.js
-            apiUrl: https://forms.${BASE_DOMAIN}/custom/services.json
+            widgetPath: https://${HOST_FORMS}/custom/gaufre.js
+            apiUrl: https://${HOST_FORMS}/custom/services.json
 
       # `celeryWorkers` is in sizes/: a list, restated whole per size (apps/README.md, Sizing).
       celeryBeat:

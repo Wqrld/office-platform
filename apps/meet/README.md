@@ -2,7 +2,7 @@
 
 ## What runs
 
-`office-meet`, at `meet.${BASE_DOMAIN}`: La Suite Meet (chart `src/helm/meet`), plus our own
+`office-meet`, at `${HOST_MEET}`: La Suite Meet (chart `src/helm/meet`), plus our own
 `meet-whisperx` Deployment for speech-to-text. LiveKit (`apps/livekit`) carries the media.
 
 | File | What |
@@ -74,7 +74,7 @@ kubectl -n office-meet get pods                         # backend, frontend, sum
 ./tests/check-secrets.py meet                           # after a chart bump
 kubectl -n office-meet logs deploy/meet-whisperx | tail  # "Uvicorn running" after the model loads
 ```
-End to end: sign in at `https://meet.${BASE_DOMAIN}`, start a meeting, start a transcript,
+End to end: sign in at `https://${HOST_MEET}`, start a meeting, start a transcript,
 talk, stop it. Backend logs show the `egress_ended` webhook; `meet-celery-transcribe-default`
 logs the whisperx call; a document titled with the room and date appears in Docs; the panel
 in Meet says it was sent.

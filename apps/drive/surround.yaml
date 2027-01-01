@@ -9,7 +9,7 @@ spec:
   valuesFrom: [{kind: ConfigMap, name: drive-sizes, valuesKey: "platform-${SIZE}"}]
   values:
     app: drive
-    baseDomain: ${BASE_DOMAIN}
+    hostname: ${HOST_DRIVE}
 
     routes:
       - backend: {name: drive-frontend, port: 80}

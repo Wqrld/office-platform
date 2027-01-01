@@ -7,7 +7,7 @@ patches:
     patch: |
       - op: replace
         path: /spec/target/template/data/AUTHORIZED_TENANTS
-        value: '[{"id": "office", "api_key": "{{ .summary }}", "webhook_url": "https://meet.${BASE_DOMAIN}/api/v1.0/recordings/external-process-hook/", "webhook_api_key": "{{ .webhook }}", "allowed_push_to_docs": true}, {"id": "dictaphone", "api_key": "{{ .dictaphoneSummary }}", "webhook_url": "https://transcripts.${BASE_DOMAIN}/api/v1.0/ai-jobs/webhook/", "webhook_api_key": "{{ .dictaphoneWebhook }}", "allowed_push_to_docs": true}]'
+        value: '[{"id": "office", "api_key": "{{ .summary }}", "webhook_url": "https://${HOST_MEET}/api/v1.0/recordings/external-process-hook/", "webhook_api_key": "{{ .webhook }}", "allowed_push_to_docs": true}, {"id": "dictaphone", "api_key": "{{ .dictaphoneSummary }}", "webhook_url": "https://${HOST_DICTAPHONE}/api/v1.0/ai-jobs/webhook/", "webhook_api_key": "{{ .dictaphoneWebhook }}", "allowed_push_to_docs": true}]'
       - op: add
         path: /spec/data/-
         value: {secretKey: dictaphoneSummary, remoteRef: {key: dictaphone-service-tokens, property: summary}}

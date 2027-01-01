@@ -2,7 +2,7 @@
 
 ## What runs
 
-`onlyoffice.${BASE_DOMAIN}`: the WOPI editor Drive embeds when an organisation picks it over
+`${HOST_ONLYOFFICE}`: the WOPI editor Drive embeds when an organisation picks it over
 Collabora (`apps: {collabora: false, onlyoffice: true}`; docs/adr/0120). One pod of
 `onlyoffice/documentserver`, the Community Edition, which runs the editor together with its
 own Postgres, Redis and RabbitMQ under supervisord. Like Collabora it has no OIDC client and

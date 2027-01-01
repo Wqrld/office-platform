@@ -2,7 +2,7 @@
 
 ## What runs
 
-`drive.${BASE_DOMAIN}`: La Suite's Drive — Django backend, frontend, Celery workers and one
+`${HOST_DRIVE}`: La Suite's Drive — Django backend, frontend, Celery workers and one
 Celery Beat, plus the `migrate`, `createsuperuser` and `configure-wopi` Jobs. Drive's shape
 is close to Docs' with three differences: uploads go from the browser straight to the
 object store (presigned, so `s3.<domain>` is published and the bucket has CORS —
@@ -57,7 +57,7 @@ the Gateway, the object store route, or either application. It needs a realm use
 
 ```sh
 pip install requests      # its one dependency
-DOMAIN=example.org E2E_USER=<user> E2E_PASSWORD=<password> apps/drive/e2e.py
+DOMAIN=example.org E2E_USER=<user> E2E_PASSWORD=<password> apps/drive/e2e.py   # DRIVE_HOST, COLLABORA_HOST if renamed
 ```
 
 Nothing runs it for you: CI has no cluster (AGENTS.md), so it is a step after a deploy, by

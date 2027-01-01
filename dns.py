@@ -8,7 +8,7 @@
     ./dns.py default --zone                BIND-format records, nothing else
 
 Every hostname the Gateway serves, from the cluster as it would reconcile: the SANs of the
-certificate the Gateway references, every HTTPRoute hostname (platform-app's `routes[].host`
+certificate the Gateway references, every HTTPRoute hostname (platform-app's `hostname`
 included), TURN and MX. Fails when a routed name is not on the certificate (a TLS handshake
 failure, not a 404), a SAN is routed nowhere, or with `--check` a name does not resolve to
 the Gateway. Let's Encrypt fails the whole certificate if one SAN fails validation, so every
@@ -68,27 +68,22 @@ def served(docs, base_domain):
             for hostname in spec.get("hostnames") or []:
                 add(hostname, owner)
 
-        # platform-app renders one HTTPRoute per entry in `routes`, and `host` is the
-        # short form joined to baseDomain — so these hostnames exist as a literal string
-        # in neither this repo nor the chart. This is the half a grep would miss.
+        # platform-app renders one HTTPRoute per entry in `routes`, on the release's
+        # `hostname` unless the route has its own.
         elif kind == "HelmRelease":
             values = spec.get("values") or {}
-            base = values.get("baseDomain") or base_domain
             for route in values.get("routes") or []:
-                if route.get("hostname"):
-                    add(route["hostname"], owner)
-                elif base and (host := route.get("host") or values.get("app")):
-                    add(f"{host}.{base}", owner)   # `host` defaults to the app (routes.yaml)
+                add(route.get("hostname") or values.get("hostname"), owner)
             # TURN's hostname is on no HTTPRoute and no certificate: a UDPRoute on the same
             # Gateway (adr/0113), inside platform-app's `extraObjects`.
-            if base and any(o.get("kind") == "UDPRoute" and "turn" in o["metadata"]["name"]
-                            for o in values.get("extraObjects") or []):
-                add(f"turn.{base}", f"{owner} (TURN/UDP 3478)")
+            if base_domain and any(o.get("kind") == "UDPRoute" and "turn" in o["metadata"]["name"]
+                                   for o in values.get("extraObjects") or []):
+                add(f"turn.{base_domain}", f"{owner} (TURN/UDP 3478)")
             # The MX likewise: a TCPRoute on the Gateway's `smtp` listener (apps/messages).
-            if base and any(o.get("kind") == "TCPRoute" and any(
+            if base_domain and any(o.get("kind") == "TCPRoute" and any(
                     p.get("sectionName") == "smtp" for p in o["spec"].get("parentRefs", []))
                     for o in values.get("extraObjects") or []):
-                add(f"mx.{base}", f"{owner} (SMTP 25)")
+                add(f"mx.{base_domain}", f"{owner} (SMTP 25)")
 
         # The browser-facing issuer. It is not a route, but it must be the same name the
         # route serves or every OIDC redirect lands somewhere that does not exist.

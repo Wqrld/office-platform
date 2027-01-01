@@ -1,0 +1,4 @@
+# expect: hosts: calendars cannot be id.example.org, which is taken by the platform
+domain: example.org
+gateway: {ip: 10.0.0.5, acmeEmail: ops@example.org}
+hosts: {calendars: id}

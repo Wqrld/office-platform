@@ -13,7 +13,7 @@ postgres: {enabled: true}
 cache: {enabled: true, uses: [cache, broker]}
 objectstore: {enabled: true}
 opensearch: {enabled: true, caSecret: messages-opensearch-ca}
-oidc: {enabled: true}
+oidc: {enabled: true, host: messages.example.org}
 smtp: {enabled: true}
 
 generated:

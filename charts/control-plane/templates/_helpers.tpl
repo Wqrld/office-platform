@@ -83,19 +83,37 @@ spec:
 
 
 {{/*
+Every app's full hostname, as a map: the name `hosts` gives it, or its `host` in the table,
+under the domain. The one place a name is decided (adr/0123); the manifests read it as
+HOST_<APP>. Apps that are off are in it too: a name taken twice is refused now rather than
+on the day the second app is switched on.
+*/}}
+{{- define "platform.hosts" -}}
+{{- $table := include "platform.apps" . | fromYaml }}
+{{- range $name, $_ := .Values.hosts }}
+  {{- if not (hasKey $table $name) }}{{ fail (printf "hosts.%s is not an application: charts/control-plane/apps.yaml lists them" $name) }}{{ end }}
+{{- end }}
+{{- $taken := dict "id" "the platform" "s3" "the platform" "mx" "the platform" "turn" "the platform" }}
+{{- range $name, $app := $table }}
+  {{- $host := index $.Values.hosts $name | default $app.host }}
+  {{- with index $taken $host }}{{ fail (printf "hosts: %s cannot be %s.%s, which is taken by %s" $name $host $.Values.domain .) }}{{ end }}
+  {{- $_ := set $taken $host $name }}
+{{ $name }}: {{ printf "%s.%s" $host $.Values.domain }}
+{{- end }}
+{{- end }}
+
+{{/*
 Every hostname this cluster serves, as a JSON list: the identity provider, the published
-object store when the platform runs it, and each enabled app's hosts. Substituted whole
+object store when the platform runs it, and each enabled app's host. Substituted whole
 into the Certificate's `dnsNames` (platform/gateway/certificate.yaml) — Flux substitutes on
 the YAML text, so a variable can stand in for a list, which is what lets the SAN list
 follow the selection when a Kustomization cannot drop a list item.
 */}}
 {{- define "platform.tlsHosts" -}}
-{{- $table := include "platform.apps" . | fromYaml }}
-{{- $hosts := list "id" }}
-{{- if eq .Values.objectStore.mode "garage" }}{{ $hosts = append $hosts "s3" }}{{ end }}
-{{- range include "platform.enabledApps" . | fromYamlArray }}{{ $hosts = concat $hosts (index $table .).hosts }}{{ end }}
-{{- $fqdn := list }}
-{{- range $hosts }}{{ $fqdn = append $fqdn (printf "%s.%s" . $.Values.domain) }}{{ end }}
+{{- $hosts := include "platform.hosts" . | fromYaml }}
+{{- $fqdn := list (printf "id.%s" .Values.domain) }}
+{{- if eq .Values.objectStore.mode "garage" }}{{ $fqdn = append $fqdn (printf "s3.%s" .Values.domain) }}{{ end }}
+{{- range include "platform.enabledApps" . | fromYamlArray }}{{ $fqdn = append $fqdn (index $hosts .) }}{{ end }}
 {{- $fqdn | toJson }}
 {{- end }}
 
@@ -138,11 +156,11 @@ one thing this value must not carry through YAML quoting twice.
 */}}
 {{- define "platform.servicesJson" -}}
 {{- $table := include "platform.apps" . | fromYaml }}
+{{- $hosts := include "platform.hosts" . | fromYaml }}
 {{- $services := list }}
-{{- range include "platform.enabledApps" . | fromYamlArray }}
-  {{- $app := index $table . }}
-  {{- with $app.switcher }}
-    {{- $url := printf "https://%s.%s" (first $app.hosts) $.Values.domain }}
+{{- range $name := include "platform.enabledApps" . | fromYamlArray }}
+  {{- with (index $table $name).switcher }}
+    {{- $url := printf "https://%s" (index $hosts $name) }}
     {{- $services = append $services (dict "name" .name "url" $url "logo" (printf "%s%s" $url .logo) "maturity" .maturity) }}
   {{- end }}
 {{- end }}
@@ -153,12 +171,15 @@ one thing this value must not carry through YAML quoting twice.
 {{/*
 What the platform provisions per application, as one line of JSON: every app in the table,
 enabled or not (a disabled app keeps its data, adr/0107), with only the fields
-platform-tenants reads. Substituted whole into platform/tenants.yaml's `apps:` — a one-line
-value starting with `{` is read back as a map, which is what it is here for.
+platform-tenants reads, and the hostname its OIDC client redirects to. Substituted whole
+into platform/tenants.yaml's `apps:` — a one-line value starting with `{` is read back as a
+map, which is what it is here for.
 */}}
 {{- define "platform.tenantsJson" -}}
 {{- $out := dict }}
+{{- $hosts := include "platform.hosts" . | fromYaml }}
 {{- range $name, $app := include "platform.apps" . | fromYaml }}
+  {{- with $app.oidc }}{{ $_ := set . "hostname" (index $hosts $name) }}{{ end }}
   {{- $_ := set $out $name (pick $app "postgres" "cache" "acl" "oidc" "search" "bucket") }}
 {{- end }}
 {{- $out | toJson }}

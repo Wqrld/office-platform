@@ -1,0 +1,5 @@
+# expect: hosts: messages cannot be mail.example.org, which is taken by calendars
+# Messages is off here: refused now, not on the day it is switched on.
+domain: example.org
+gateway: {ip: 10.0.0.5, acmeEmail: ops@example.org}
+hosts: {calendars: mail, messages: mail}

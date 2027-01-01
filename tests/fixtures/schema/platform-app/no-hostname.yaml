@@ -1,0 +1,6 @@
+# expect: hostname is required
+# No default: a name guessed from the app would ignore the organisation's `hosts`.
+app: nohost
+routes:
+  - backend: {name: nohost, port: 80}
+    paths: [/]

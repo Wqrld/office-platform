@@ -28,4 +28,4 @@ patches:
         value: "true"
       - op: add
         path: /spec/values/backend/envVars/MESSAGES_API_URL
-        value: https://messages.${BASE_DOMAIN}
+        value: https://${HOST_MESSAGES}

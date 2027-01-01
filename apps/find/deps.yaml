@@ -21,6 +21,7 @@ spec:
     # nobody in. The login half of this block is emitted and unused.
     oidc:
       enabled: true
+      host: ${HOST_FIND}
       extraEnv:
         # Must equal Keycloak's `iss` BYTE FOR BYTE, which is the external issuer even on
         # the internal Service, so it and the endpoint below disagree on purpose. A mismatch

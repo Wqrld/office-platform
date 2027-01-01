@@ -84,21 +84,21 @@ spec:
         DJANGO_SETTINGS_MODULE: dictaphone.settings
         DJANGO_CONFIGURATION: Production
         # The extractor workers call the backend by its Service name.
-        DJANGO_ALLOWED_HOSTS: transcripts.${BASE_DOMAIN},dictaphone-backend.office-dictaphone.svc.cluster.local
-        DJANGO_CSRF_TRUSTED_ORIGINS: https://transcripts.${BASE_DOMAIN}
+        DJANGO_ALLOWED_HOSTS: ${HOST_DICTAPHONE},dictaphone-backend.office-dictaphone.svc.cluster.local
+        DJANGO_CSRF_TRUSTED_ORIGINS: https://${HOST_DICTAPHONE}
         DJANGO_SUPERUSER_EMAIL: admin@${BASE_DOMAIN}
         # gunicorn 25's control socket defaults to $HOME/.gunicorn (apps/drive/release.yaml).
         GUNICORN_CMD_ARGS: --no-control-socket
         # TLS ends at the Gateway: an in-cluster redirect to :443 breaks the extractor's polling.
         SECURE_SSL_REDIRECT: "false"
 
-        LOGIN_REDIRECT_URL: https://transcripts.${BASE_DOMAIN}
-        LOGIN_REDIRECT_URL_FAILURE: https://transcripts.${BASE_DOMAIN}
-        LOGOUT_REDIRECT_URL: https://transcripts.${BASE_DOMAIN}
-        OIDC_REDIRECT_ALLOWED_HOSTS: transcripts.${BASE_DOMAIN}
+        LOGIN_REDIRECT_URL: https://${HOST_DICTAPHONE}
+        LOGIN_REDIRECT_URL_FAILURE: https://${HOST_DICTAPHONE}
+        LOGOUT_REDIRECT_URL: https://${HOST_DICTAPHONE}
+        OIDC_REDIRECT_ALLOWED_HOSTS: ${HOST_DICTAPHONE}
 
         # The browser reads recordings through the surround's media proxy.
-        MEDIA_BASE_URL: https://transcripts.${BASE_DOMAIN}
+        MEDIA_BASE_URL: https://${HOST_DICTAPHONE}
         # One entry, `default`, reading the names the `dictaphone-s3` Secret carries;
         # `domain_replace` is the host presigned URLs are rewritten to for the browser. No
         # region here: the Secret's AWS_DEFAULT_REGION is the store's, whichever store it is.
@@ -113,7 +113,7 @@ spec:
         # The summary service is Meet's; the tenant it holds for us is apps/meet/with-dictaphone/.
         AI_SERVICE_URL: http://meet-summary.office-meet.svc.cluster.local/api/v2/
         DOCS_INTEGRATION_ENABLED: "true"
-        DOCS_BASE_URL: https://docs.${BASE_DOMAIN}
+        DOCS_BASE_URL: https://${HOST_DOCS}
         FRONTEND_SILENT_LOGIN_ENABLED: "true"
         SPECTACULAR_SETTINGS_ENABLE_DJANGO_DEPLOY_CHECK: "false"
 

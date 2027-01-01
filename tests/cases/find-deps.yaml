@@ -22,6 +22,7 @@ opensearch:
   indexPrefix: find
 
 oidc:
+  host: find.example.org
   enabled: true
   extraEnv:
     OIDC_OP_URL: https://id.example.org/realms/office

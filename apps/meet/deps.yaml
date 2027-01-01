@@ -29,7 +29,7 @@ spec:
       quota: {maxSize: 20Gi}
 
     # Unprefixed OIDC_*, as the profile; the callback is /api/v1.0/callback/.
-    oidc: {enabled: true}
+    oidc: {enabled: true, host: "${HOST_MEET}"}
 
     # DJANGO_EMAIL_*, django-configurations' default prefix, as Docs and Drive.
     smtp: {enabled: true}

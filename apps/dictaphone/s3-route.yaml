@@ -27,7 +27,7 @@ spec:
   targetRefs:
     - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: office-s3-dictaphone}
   cors:
-    allowOrigins: ["https://transcripts.${BASE_DOMAIN}"]
+    allowOrigins: ["https://${HOST_DICTAPHONE}"]
     allowMethods: [GET, HEAD, PUT, OPTIONS]
     allowHeaders: ["*"]
     exposeHeaders: [ETag]

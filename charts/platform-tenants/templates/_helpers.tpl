@@ -8,12 +8,12 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
 {{- /*
-One realm client, from an app's `oidc` entry. Call with (list $app $oidc $domain).
+One realm client, from an app's `oidc` entry. Call with (list $app $oidc).
 Every shape is a confidential client with no implicit flow, no password grant — a browser
 application with a second, weaker way in that nothing needs — and no service account.
 */ -}}
 {{- define "tenants.client" -}}
-{{- $app := index . 0 }}{{ $o := index . 1 }}{{ $url := printf "https://%s.%s" ($o.host | default $app) (index . 2) -}}
+{{- $app := index . 0 }}{{ $o := index . 1 }}{{ $url := printf "https://%s" $o.hostname -}}
 {{- $shape := $o.shape | default "lasuite" -}}
 clientId: {{ $app }}
 name: {{ $o.name | default (title $app) }}

@@ -2,7 +2,7 @@
 
 ## What runs
 
-`messages.${BASE_DOMAIN}` — shared and personal mailboxes, collaborative inbox. La Suite's
+`${HOST_MESSAGES}` — shared and personal mailboxes, collaborative inbox. La Suite's
 Messages (`suiteterritoriale/messages`): Django and Celery like Docs, plus the two things no
 other app here has — an inbound MTA on port 25, and outbound delivery straight to every
 recipient's MX.

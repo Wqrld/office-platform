@@ -9,15 +9,13 @@ spec:
   valuesFrom: [{kind: ConfigMap, name: dictaphone-sizes, valuesKey: "platform-${SIZE}"}]
   values:
     app: dictaphone
-    baseDomain: ${BASE_DOMAIN}
+    hostname: ${HOST_DICTAPHONE}
 
     routes:
-      - host: transcripts
-        backend: {name: dictaphone-frontend, port: 80}
+      - backend: {name: dictaphone-frontend, port: 80}
         paths: [/]
 
       - name: api
-        host: transcripts
         backend: {name: dictaphone-backend, port: 80}
         # The summary service's webhook arrives on /api too, from outside the cluster.
         paths: [/api, /admin, /static]
@@ -25,7 +23,6 @@ spec:
         timeout: 300s
 
       - name: media
-        host: transcripts
         backend: {name: dictaphone-media-proxy, port: 8080}
         paths: [/media]
         timeout: 300s
@@ -38,7 +35,7 @@ spec:
       locations:
         - {path: "/media/", headers: {Content-Disposition: attachment}}
 
-    staticFiles: {enabled: true, host: transcripts, filesConfigMap: dictaphone-switcher}
+    staticFiles: {enabled: true, filesConfigMap: dictaphone-switcher}
 
     networkPolicy:
       egress:

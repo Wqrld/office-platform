@@ -5,6 +5,10 @@ kind: ConfigMap
 {{ include "platform.metadata" "cluster-vars" }}
 data:
   BASE_DOMAIN: {{ .Values.domain | quote }}
+  # Each app's full hostname, renamed by `hosts` or not (adr/0123).
+  {{- range $name, $host := include "platform.hosts" . | fromYaml }}
+  HOST_{{ upper $name }}: {{ $host | quote }}
+  {{- end }}
   # Each app's HelmReleases pick their sizing from `<app>-sizes` by this key
   # (apps/README.md, Sizing); a size the ConfigMap lacks is a HelmRelease that says so.
   SIZE: {{ .Values.size | quote }}

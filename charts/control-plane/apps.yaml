@@ -15,10 +15,11 @@
 #   with: [app, ...]               what it is wired to when that app is on too: its
 #                                  Kustomization adds the component apps/<app>/with-<other>/.
 #                                  Nothing is switched on; an app that is off adds nothing
-#   hosts: [name, ...]             its subdomains, so the certificate's SANs: an app that is
-#                                  off has none and needs no DNS record
+#   host: name                     its subdomain unless the organisation's `hosts:` renames it,
+#                                  so the certificate's SAN: an app that is off has none and
+#                                  needs no DNS record. Manifests say ${HOST_<APP>} (adr/0123)
 #   switcher: {name, logo, maturity}  its entry in every switcher (SERVICES_JSON), logo a
-#                                  path on its first host; none on an app no user opens
+#                                  path on its host; none on an app no user opens
 #
 # What the platform provisions, in platform-tenants' spelling. Every app's fields, enabled or
 # not, reach that chart as TENANTS_JSON, so a disabled app comes back with its data
@@ -33,7 +34,6 @@
 #                                  back- and front-channel logout at /api/v1.0/logout/
 #       shape: login               a browser client without logout; `redirect` its callback
 #       shape: resource-server     no browser, no flow: it only introspects tokens
-#       host                       its short host, when that is not the app's name
 #       description, name          what the admin console shows; name defaults to the app
 #       accessTokenLifespan        seconds, per client; the realm default is 300
 #       audiences: [client]        clients added to this one's access-token `aud`
@@ -45,11 +45,11 @@
 # its one pod (apps/onlyoffice/README.md), so nothing is provisioned for it here.
 collabora:
   default: true
-  hosts: [collabora]
+  host: collabora
 
 onlyoffice:
   default: false
-  hosts: [onlyoffice]
+  host: onlyoffice
 
 # `configure-wopi` calls the editor's discovery at install; `with-<editor>/` is its wiring.
 # The logo is Drive's header mark.
@@ -58,7 +58,7 @@ drive:
   requiresOne: [collabora, onlyoffice]
   startsAfter: [collabora, onlyoffice]
   with: [collabora, onlyoffice]
-  hosts: [drive]
+  host: drive
   switcher: {name: Drive, logo: /assets/logo-icon_beta.svg, maturity: stable}
   postgres: {extensions: [ltree, pg_trgm, unaccent]}
   cache: [cache, broker]
@@ -68,7 +68,7 @@ drive:
 # Docs calls it at the public URL (apps/find/surround.yaml), so it needs its SAN.
 find:
   default: true
-  hosts: [find]
+  host: find
   postgres: {}
   cache: [cache]
   # Its name is also the audience Find resolves indices from: it stays `find`.
@@ -79,7 +79,7 @@ find:
 docs:
   default: true
   requires: [find]
-  hosts: [docs]
+  host: docs
   switcher: {name: Docs, logo: /assets/icon-docs.svg, maturity: stable}
   # yhub (the collaboration server) keeps its own database, `yhub`, in the docs role's
   # cluster; its schema is created by its init job. `+info +keys`: yhub's redis client
@@ -99,7 +99,7 @@ docs:
 # needs CONNECT on `postgres`, which PUBLIC has on a stock cluster.
 calendars:
   default: true
-  hosts: [calendars]
+  host: calendars
   switcher: {name: Calendars, logo: /favicon.png, maturity: beta}
   postgres: {}
   cache: [cache, broker]
@@ -113,7 +113,7 @@ calendars:
 # endpoints, so `shape: login` (apps/projects/README.md, Known gaps).
 projects:
   default: true
-  hosts: [projects]
+  host: projects
   switcher: {name: Projects, logo: /oss/light/logomark.svg, maturity: beta}
   postgres: {}
   cache: [cache]
@@ -126,7 +126,7 @@ projects:
 # gaps), so it needs no Menshen and no `with:`. The icon is served by the surround.
 forms:
   default: true
-  hosts: [forms]
+  host: forms
   switcher: {name: Forms, logo: /custom/icon-forms.svg, maturity: alpha}
   postgres: {}
   cache: [cache, broker]
@@ -139,18 +139,18 @@ forms:
 dictaphone:
   default: false
   requires: [meet, docs]
-  hosts: [transcripts]
+  host: transcripts
   switcher: {name: Transcripts, logo: /custom/icon-dictaphone.svg, maturity: alpha}
   postgres: {}
   cache: [cache, broker]
   bucket: true
-  oidc: {host: transcripts, description: Transcripts — gesprekken omzetten naar tekst}
+  oidc: {description: Transcripts — gesprekken omzetten naar tekst}
 
 # Off by default: it needs port 25 open both ways and a PTR (apps/messages/README.md, Mail
 # DNS). `mx.` is an A record, never HTTPS, so not a host here.
 messages:
   default: false
-  hosts: [messages]
+  host: messages
   switcher: {name: Messages, logo: /images/pwa/icons/ios/32.png, maturity: alpha}
   postgres: {extensions: [unaccent]}
   # The cache is Django's and rspamd's (Lua, @scripting: in the shared line); the broker is
@@ -166,7 +166,7 @@ messages:
 # Meet's media. `livekit.` is signalling; `turn.` is an A record, never HTTPS, so not a host.
 livekit:
   internal: true
-  hosts: [livekit]
+  host: livekit
   # Room state and the egress queue: a lost record is a dropped call. SUBSCRIBE is in `&*`.
   cache: [broker]
 
@@ -176,7 +176,7 @@ meet:
   default: true
   requires: [docs, livekit]
   with: [dictaphone]
-  hosts: [meet]
+  host: meet
   switcher: {name: Meet, logo: /favicon-32x32.png, maturity: beta}
   postgres: {extensions: [pg_trgm]}
   cache: [cache, broker]

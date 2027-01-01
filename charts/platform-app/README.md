@@ -25,15 +25,14 @@ that need different traffic treatment cannot share an object, and the values sha
 entry per route rather than one per path:
 
 ```yaml
+hostname: ${HOST_DOCS}                    # every route's, unless it sets its own
 routes:
   - name: api
-    host: docs                            # -> docs.<baseDomain>
     backend: {name: docs-backend, port: 80}
     paths: [/api, /admin, /static]
     requestBuffer: 100Mi                  # reject bodies above this
     timeout: 300s                         # slow is not hung
   - name: collaboration-ws
-    host: docs
     backend: {name: docs-yhub, port: 443}
     paths: [/collaboration/ws/]
     websocket: true                       # no buffer, no request timeout, long idle
@@ -51,8 +50,7 @@ application — Collabora's console is on `/browser/dist/admin/`, its metrics on
 
 ```yaml
 routes:
-  - host: collabora
-    backend: {name: collabora-online, port: 9980}
+  - backend: {name: collabora-online, port: 9980}
     paths: [/]
     websocket: true
     deny: [/browser/dist/admin, /cool/adminws, /cool/getMetrics]

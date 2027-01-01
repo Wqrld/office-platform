@@ -34,6 +34,7 @@ smtp:
   env: django
 
 oidc:
+  host: calendars.example.org
   enabled: true
 
 generated:

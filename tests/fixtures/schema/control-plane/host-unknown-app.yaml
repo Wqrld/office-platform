@@ -1,0 +1,4 @@
+# expect: hosts.calender is not an application
+domain: example.org
+gateway: {ip: 10.0.0.5, acmeEmail: ops@example.org}
+hosts: {calender: cal}

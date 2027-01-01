@@ -10,7 +10,7 @@ spec:
   valuesFrom: [{kind: ConfigMap, name: meet-sizes, valuesKey: "platform-${SIZE}"}]
   values:
     app: meet
-    baseDomain: ${BASE_DOMAIN}
+    hostname: ${HOST_MEET}
 
     routes:
       - backend: {name: meet-frontend, port: 80}

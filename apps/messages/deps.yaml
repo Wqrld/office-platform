@@ -32,7 +32,7 @@ spec:
 
     # A realm user whose email is on a mail domain with `oidc_autojoin` gets that mailbox
     # at login. The email claim is trusted as-is — see README.md, Known gaps.
-    oidc: {enabled: true}
+    oidc: {enabled: true, host: "${HOST_MESSAGES}"}
 
     # Django's own notification mail (DJANGO_EMAIL_*) through the relay. User mail does not
     # go this way: MTA_OUT_MODE=direct delivers to recipients' MX itself (release.yaml).

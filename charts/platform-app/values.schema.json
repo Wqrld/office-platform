@@ -7,8 +7,8 @@
   "properties": {
     "app": {"type": "string"},
     "tenant": {"type": "string"},
-    "baseDomain": {
-      "description": "Public DNS suffix, supplied as ${BASE_DOMAIN} by the app file. Required by any route using the short `host` form.",
+    "hostname": {
+      "description": "The full hostname every route answers on, supplied as ${HOST_<APP>} by the app file. Required when there are routes.",
       "type": "string"
     },
 
@@ -35,11 +35,7 @@
             "description": "Suffix for the HTTPRoute name. Omit for the bare <app> route.",
             "type": "string"
           },
-          "host": {
-            "description": "Short form: <host>.<baseDomain>, defaulting to the app. `hostname`, if set, wins.",
-            "type": "string"
-          },
-          "hostname": {"description": "A full hostname, for a host outside <baseDomain>.", "type": "string"},
+          "hostname": {"description": "This route's own hostname, in place of the top-level one.", "type": "string"},
           "backend": {
             "type": "object",
             "additionalProperties": false,
@@ -207,7 +203,6 @@
       "properties": {
         "enabled": {"type": "boolean"},
         "replicas": {"type": "integer", "minimum": 1},
-        "host": {"description": "Short host of the `static` route, joined to baseDomain; the app name when empty. For an app served under another name.", "type": "string"},
         "path": {"type": "string", "pattern": "^/"},
         "filesConfigMap": {"description": "ConfigMap whose keys are the filenames to serve; default <app>-gaufre.", "type": "string"},
         "servicesConfigMap": {"description": "The switcher's service list (apps/services.yaml), served in the same directory; \"\" for none.", "type": "string"},

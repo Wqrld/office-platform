@@ -3,7 +3,7 @@
 # describes each key.
 app: ""
 tenant: office
-baseDomain: ""                     # supplied as ${BASE_DOMAIN} by the app file
+hostname: ""                       # every route's, supplied as ${HOST_<APP>} by the app file
 
 gateway:
   name: office
@@ -56,7 +56,6 @@ mediaProxy:
 staticFiles:
   enabled: false
   replicas: 1
-  host: ""               # the route's short host; the app name when empty
   path: /custom/          # nginx location; files are served directly beneath it
   filesConfigMap: ""      # ConfigMap whose keys are the filenames to serve; default <app>-gaufre
   servicesConfigMap: office-services   # a second ConfigMap in the same directory; "" for none

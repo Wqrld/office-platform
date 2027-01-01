@@ -20,7 +20,7 @@ spec:
       mode: ${S3_MODE}
       quota: {maxSize: 10Gi}
 
-    oidc: {enabled: true}
+    oidc: {enabled: true, host: "${HOST_FORMS}"}
 
     # Same DJANGO_EMAIL_* spelling as Docs and Drive.
     smtp: {enabled: true}

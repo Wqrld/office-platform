@@ -9,7 +9,7 @@ spec:
   valuesFrom: [{kind: ConfigMap, name: docs-sizes, valuesKey: "platform-${SIZE}"}]
   values:
     app: docs
-    baseDomain: ${BASE_DOMAIN}
+    hostname: ${HOST_DOCS}
 
     routes:
       - backend: {name: docs-frontend, port: 80}

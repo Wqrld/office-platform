@@ -132,7 +132,7 @@ Each of these is said here once. A release file states the value and, at most, p
 
 ## Adding an application
 
-A directory here, and one entry in `charts/control-plane/apps.yaml` — its default, hosts,
+A directory here, and one entry in `charts/control-plane/apps.yaml` — its default, host,
 dependencies, switcher entry and everything the platform provisions for it (database, cache
 users and their ACLs, OIDC client, bucket, search user); that file's header is the field
 reference. Outside both, only what pins and tests it: its git source in
@@ -140,7 +140,9 @@ reference. Outside both, only what pins and tests it: its git source in
 `tests/cases/index.yaml` for each of its platform releases, and its line in
 `examples/cluster.yaml`. `tests/build.py` asserts the table, this
 directory and the example agree, and that the release's source exists and is
-bumped by updatecli. Nothing yet checks the test cases.
+bumped by updatecli. Nothing yet checks the test cases. Write an app's address as
+`${HOST_<APP>}`, never `<app>.${BASE_DOMAIN}`: an organisation may rename it (adr/0123), and
+`tests/build.py` fails on a hardcoded name; rename the new app in `tests/cases/cluster-renamed.yaml` too.
 
 ## The switcher
 

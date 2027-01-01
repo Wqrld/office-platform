@@ -30,7 +30,7 @@ spec:
           db: 2
           credentialSecret: valkey-cache-acl
 
-    oidc: {enabled: true}
+    oidc: {enabled: true, host: "${HOST_CALENDARS}"}
 
     # Bare EMAIL_*, not DJANGO_EMAIL_*: the settings pass `environ_prefix=None` on every mail
     # value, and the from-address is Django's stock DEFAULT_FROM_EMAIL.

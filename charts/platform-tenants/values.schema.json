@@ -60,7 +60,8 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "description"
+              "description",
+              "hostname"
             ],
             "properties": {
               "shape": {
@@ -81,8 +82,8 @@
                 "type": "string",
                 "pattern": "^/"
               },
-              "host": {
-                "description": "Short host the app is served on, when it is not the app's name.",
+              "hostname": {
+                "description": "The full hostname the app is served on; the control plane fills it in.",
                 "type": "string",
                 "minLength": 1
               },
@@ -182,10 +183,6 @@
     "loginTheme": {
       "description": "The realm's login theme; empty or null leaves it unset.",
       "type": ["string", "null"]
-    },
-    "domain": {
-      "description": "${BASE_DOMAIN}; the clients' URLs are https://<app>.<domain>.",
-      "type": "string"
     },
     "keycloak": {
       "description": "The realm reconcile Job (templates/keycloak.yaml). keycloak-config-cli is built against one Keycloak minor; 6.6.0-26.8.1 matches the 26.8 server this platform pins. Move it with Keycloak (platform/identity/vendor/keycloak-operator).",

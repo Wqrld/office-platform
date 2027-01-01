@@ -2,7 +2,7 @@
 
 ## What runs
 
-`collabora.${BASE_DOMAIN}`: the WOPI editor Drive embeds — one coolwsd pod, by design (One
+`${HOST_COLLABORA}`: the WOPI editor Drive embeds — one coolwsd pod, by design (One
 replica, below). It has no database, no cache, no bucket and no OIDC client: it holds no
 state at all and never talks to Keycloak. Drive mints a short-lived WOPI access token and
 Collabora authenticates back to Drive with that alone. `collabora-deps` therefore holds only

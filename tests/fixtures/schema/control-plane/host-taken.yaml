@@ -1,0 +1,4 @@
+# expect: hosts: messages cannot be docs.example.org, which is taken by docs
+domain: example.org
+gateway: {ip: 10.0.0.5, acmeEmail: ops@example.org}
+hosts: {messages: docs}

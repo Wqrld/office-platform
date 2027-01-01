@@ -11,7 +11,7 @@ spec:
   valuesFrom: [{kind: ConfigMap, name: find-sizes, valuesKey: "platform-${SIZE}"}]
   values:
     app: find
-    baseDomain: ${BASE_DOMAIN}
+    hostname: ${HOST_FIND}
 
     routes:
       - backend: {name: find-backend, port: 80}

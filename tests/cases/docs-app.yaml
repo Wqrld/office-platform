@@ -1,14 +1,12 @@
 # Docs' surround, as apps/docs/surround.yaml configures it.
 app: docs
-baseDomain: example.org
+hostname: docs.example.org
 
 routes:
-  - host: docs
-    backend: {name: docs-frontend, port: 80}
+  - backend: {name: docs-frontend, port: 80}
     paths: [/]
 
   - name: api
-    host: docs
     backend: {name: docs-backend, port: 80}
     # /static is Django's own admin CSS. Not in the upstream ingress set, which is why
     # /admin renders unstyled there; the frontend serves nothing under /static.
@@ -17,13 +15,11 @@ routes:
     timeout: 300s          # attachment uploads and conversion are slow, not hung
 
   - name: media
-    host: docs
     backend: {name: docs-media-proxy, port: 8080}
     paths: [/media]
     timeout: 300s
 
   - name: collaboration
-    host: docs
     backend: {name: docs-y-provider, port: 443}
     # The websocket the editor holds open, and the server-to-server API the backend calls
     # at its PUBLIC url — so this path has to be routable from outside as well as inside.

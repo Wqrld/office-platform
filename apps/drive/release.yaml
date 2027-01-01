@@ -87,18 +87,18 @@ spec:
         # gunicorn 25's control socket (gunicornc) defaults to $HOME/.gunicorn, and HOME is a
         # read-only /. Nothing here manages workers at runtime: Kubernetes owns the process.
         GUNICORN_CMD_ARGS: --no-control-socket
-        DJANGO_ALLOWED_HOSTS: drive.${BASE_DOMAIN}
-        DJANGO_CSRF_TRUSTED_ORIGINS: https://drive.${BASE_DOMAIN}
-        DJANGO_CORS_ALLOWED_ORIGINS: https://drive.${BASE_DOMAIN}
+        DJANGO_ALLOWED_HOSTS: ${HOST_DRIVE}
+        DJANGO_CSRF_TRUSTED_ORIGINS: https://${HOST_DRIVE}
+        DJANGO_CORS_ALLOWED_ORIGINS: https://${HOST_DRIVE}
         DJANGO_CORS_ALLOW_ALL_ORIGINS: "false"
         DJANGO_SUPERUSER_EMAIL: admin@${BASE_DOMAIN}
         DJANGO_EMAIL_BRAND_NAME: Office
         DJANGO_LANGUAGE_CODE: nl-nl    # prefixed, unlike Docs' bare LANGUAGE_CODE
 
-        MEDIA_BASE_URL: https://drive.${BASE_DOMAIN}
-        LOGIN_REDIRECT_URL: https://drive.${BASE_DOMAIN}
-        LOGIN_REDIRECT_URL_FAILURE: https://drive.${BASE_DOMAIN}
-        LOGOUT_REDIRECT_URL: https://drive.${BASE_DOMAIN}
+        MEDIA_BASE_URL: https://${HOST_DRIVE}
+        LOGIN_REDIRECT_URL: https://${HOST_DRIVE}
+        LOGIN_REDIRECT_URL_FAILURE: https://${HOST_DRIVE}
+        LOGOUT_REDIRECT_URL: https://${HOST_DRIVE}
 
         AWS_S3_SIGNATURE_VERSION: s3v4
         # AWS_S3_UPLOAD_ACL stays at its default `private`: Garage accepts a signed
@@ -111,13 +111,13 @@ spec:
         FRONTEND_HIDE_GAUFRE: "true"
         # On a 401, retry OIDC silently before showing the login page.
         FRONTEND_SILENT_LOGIN_ENABLED: "true"
-        FRONTEND_JS_URL: https://drive.${BASE_DOMAIN}/custom/switcher.js
-        FRONTEND_CSS_URL: https://drive.${BASE_DOMAIN}/custom/theme.css
+        FRONTEND_JS_URL: https://${HOST_DRIVE}/custom/switcher.js
+        FRONTEND_CSS_URL: https://${HOST_DRIVE}/custom/theme.css
         MALWARE_DETECTION_BACKEND: lasuite.malware_detection.backends.dummy.DummyBackend
 
         # WOPI_CLIENTS, its discovery URL and the thumbnail options are the editor's:
         # with-collabora/ or with-onlyoffice/ (docs/adr/0120).
-        WOPI_SRC_BASE_URL: https://drive.${BASE_DOMAIN}   # the editor calls back from outside
+        WOPI_SRC_BASE_URL: https://${HOST_DRIVE}   # the editor calls back from outside
         WOPI_DISABLE_CHAT: "1"          # unmoderated side channel inside the editor
         # Every ten minutes, not upstream's 03:00: the configuration lives in an evicting
         # cache, and until it is refilled every document is "unsupported format" (README.md).
@@ -168,4 +168,4 @@ spec:
       persistence: *tmp              # nginx's pid and temp paths
       envVars:
         PORT: "8080"
-        NEXT_PUBLIC_API_ORIGIN: https://drive.${BASE_DOMAIN}
+        NEXT_PUBLIC_API_ORIGIN: https://${HOST_DRIVE}

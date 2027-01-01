@@ -12,7 +12,7 @@ metadata: {name: onlyoffice-config, namespace: office-onlyoffice}
 data:
   local-production-linux.json: |
     {"services": {"CoAuthoring": {"ipfilter": {"rules": [
-      {"address": "drive.${BASE_DOMAIN}", "allowed": true},
+      {"address": "${HOST_DRIVE}", "allowed": true},
       {"address": "*", "allowed": false}
     ]}}}}
 ---

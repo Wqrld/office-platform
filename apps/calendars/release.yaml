@@ -67,19 +67,19 @@ spec:
       envVars:
         DJANGO_SETTINGS_MODULE: calendars.settings
         DJANGO_CONFIGURATION: Production
-        DJANGO_ALLOWED_HOSTS: calendars.${BASE_DOMAIN}
-        DJANGO_CSRF_TRUSTED_ORIGINS: https://calendars.${BASE_DOMAIN}
+        DJANGO_ALLOWED_HOSTS: ${HOST_CALENDARS}
+        DJANGO_CSRF_TRUSTED_ORIGINS: https://${HOST_CALENDARS}
         DJANGO_LANGUAGE_CODE: nl-nl
         DJANGO_SUPERUSER_EMAIL: admin@${BASE_DOMAIN}
         LOGGING_LEVEL_LOGGERS_APP: INFO
         LOGGING_LEVEL_LOGGERS_ROOT: INFO
 
         APP_NAME: Calendars
-        APP_URL: https://calendars.${BASE_DOMAIN}
-        MEDIA_BASE_URL: https://calendars.${BASE_DOMAIN}
-        LOGIN_REDIRECT_URL: https://calendars.${BASE_DOMAIN}
-        LOGIN_REDIRECT_URL_FAILURE: https://calendars.${BASE_DOMAIN}
-        LOGOUT_REDIRECT_URL: https://calendars.${BASE_DOMAIN}
+        APP_URL: https://${HOST_CALENDARS}
+        MEDIA_BASE_URL: https://${HOST_CALENDARS}
+        LOGIN_REDIRECT_URL: https://${HOST_CALENDARS}
+        LOGIN_REDIRECT_URL_FAILURE: https://${HOST_CALENDARS}
+        LOGOUT_REDIRECT_URL: https://${HOST_CALENDARS}
 
         # The app's second from-address, read from the relay's rather than written twice.
         CALENDAR_INVITATION_FROM_EMAIL:
@@ -98,11 +98,21 @@ spec:
         envVars:
           # THE GAUFRE: our two files, not the French government's (apps/README.md, The switcher).
           FRONTEND_LAGAUFRE_ENABLED: "true"
-          FRONTEND_LAGAUFRE_WIDGET_PATH: https://calendars.${BASE_DOMAIN}/custom/gaufre.js
-          FRONTEND_LAGAUFRE_WIDGET_API_URL: https://calendars.${BASE_DOMAIN}/custom/services.json
+          FRONTEND_LAGAUFRE_WIDGET_PATH: https://${HOST_CALENDARS}/custom/gaufre.js
+          FRONTEND_LAGAUFRE_WIDGET_API_URL: https://${HOST_CALENDARS}/custom/services.json
           # On a 401, retry OIDC silently before showing the login page. Upstream v0.2.0+;
           # an older image ignores it (README.md, Known gaps).
           FRONTEND_SILENT_LOGIN_ENABLED: "true"
+
+      # Replaces upstream's default.json, whose footer names ANCT, its legal pages and licence.
+      # The logo must be set: without one the footer shows the French government's. This is
+      # ours, mounted into the frontend below. Cached for 24 hours (README.md, Gotchas).
+      themeCustomization:
+        enabled: true
+        file_content:
+          footer:
+            default:
+              logo: {src: /cal_logotype_text_no_number.svg, alt: Calendars}
 
       # Our own command, so it can run `migrate` first (README.md, chart change 5). Helm
       # orders same-weight hooks by name, so this Job runs before `…-migrate` on a fresh

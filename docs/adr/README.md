@@ -28,6 +28,7 @@ this implements). Each names what it amends.
 | [0120](0120-drive-editor-is-a-choice.md) | proposed | **Drive's editor is a choice**: Collabora (default) or OnlyOffice's Community image, exactly one, enforced by `requiresOne`; the wiring is `apps/drive/with-<editor>/` |
 | [0121](0121-dictaphone-shares-meets-summary-service.md) | proposed | **Dictaphone transcribes through Meet's summary service**, as a second tenant, and runs no WhisperX of its own |
 | [0122](0122-host-ports-on-one-node.md) | accepted | **One node needs no load balancer**: `loadBalancer.kind: hostPort` puts Envoy on the node's ports; the default of `install.sh --k3s` |
+| [0123](0123-app-names-are-the-organisations.md) | accepted | **An app's name under the domain is the organisation's choice**: `hosts: {calendars: cal}`; manifests say `${HOST_<APP>}` |
 
 Superseded from the design set: `0002` (library chart per component) → `0104` and the
 three charts in `charts/`; `0012` (upstream La Suite charts) → `0104`; `0013` (Kyverno

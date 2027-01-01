@@ -3,6 +3,8 @@
 
     DOMAIN=example.org E2E_USER=someone E2E_PASSWORD=... ./e2e.py
 
+DRIVE_HOST and COLLABORA_HOST name them in full where the cluster's `hosts` renames them.
+
 It drives the real authorization-code flow (the client has no password grant), uploads
 through the presigned URL the way a browser does, reads the file back through the media
 proxy, and opens the Collabora websocket — which is the only check that catches Envoy
@@ -22,7 +24,9 @@ from urllib.parse import quote, unquote
 import requests
 
 DOMAIN = os.environ.get("DOMAIN") or sys.exit("DOMAIN is required: the cluster's public DNS suffix")
-DRIVE = f"https://drive.{DOMAIN}"
+DRIVE_HOST = os.environ.get("DRIVE_HOST") or f"drive.{DOMAIN}"
+COLLABORA_HOST = os.environ.get("COLLABORA_HOST") or f"collabora.{DOMAIN}"
+DRIVE = f"https://{DRIVE_HOST}"
 USER = os.environ["E2E_USER"]
 PASSWORD = os.environ["E2E_PASSWORD"]
 
@@ -109,8 +113,8 @@ check("WOPI session opens", w.status_code == 200, f"{w.status_code} {w.text[:150
 if w.status_code == 200:
     wj = w.json()
     launch = wj["launch_url"]
-    check("editor served from our Collabora", f"collabora.{DOMAIN}" in launch, launch[:100])
-    check("WOPISrc points back at Drive", f"drive.{DOMAIN}" in launch, "")
+    check("editor served from our Collabora", COLLABORA_HOST in launch, launch[:100])
+    check("WOPISrc points back at Drive", DRIVE_HOST in launch, "")
     check("access token issued", bool(wj.get("access_token")), f"ttl={wj.get('access_token_ttl')}")
 
     e = requests.get(launch, timeout=60)
@@ -137,7 +141,7 @@ if w.status_code == 200 and src:
     import ssl
     import time
     inner = quote(unquote(src.group(1)) + "?access_token=" + wj["access_token"], safe="")
-    host = f"collabora.{DOMAIN}"
+    host = COLLABORA_HOST
     line, first = "", b""
     for _ in range(12):
         req = (f"GET /cool/{inner}/ws?compat=/ws HTTP/1.1\r\nHost: {host}\r\n"
@@ -171,7 +175,7 @@ if w.status_code == 200 and src:
 print("\n== the edge still denies Collabora's admin surfaces ==")
 for p in ("/browser/dist/admin/admin.html", "/browser/dist%2Fadmin/admin.html",
           "/cool/getMetrics", "/cool%2FgetMetrics"):
-    code = requests.get(f"https://collabora.{DOMAIN}{p}", timeout=20).status_code
+    code = requests.get(f"https://{COLLABORA_HOST}{p}", timeout=20).status_code
     check(f"blocked {p}", code in (400, 403), code)
 
 # --- clean up ---------------------------------------------------------------

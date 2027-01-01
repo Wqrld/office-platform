@@ -4,11 +4,10 @@
 # minAvailable on a single replica blocks every drain, so `maxUnavailable, always` is a
 # platform invariant rather than a preference (charts/platform-app/values.yaml).
 app: multi
-baseDomain: example.org
+hostname: multi.example.org
 
 routes:
-  - host: multi
-    backend: {name: multi-frontend, port: 80}
+  - backend: {name: multi-frontend, port: 80}
     paths: [/]
 
 pdb:

@@ -15,10 +15,9 @@ What it may do, and what it may not:
     whose app left this table, and every user are left alone;
   * it never touches users: the import has no `users` key.
 */ -}}
-{{- $d := required "domain is required: the clients' URLs are https://<app>.<domain>" .Values.domain }}
 {{- $clients := list }}
 {{- range $app, $t := .Values.apps }}{{ with $t.oidc }}
-{{- $clients = append $clients (include "tenants.client" (list $app . $d) | fromYaml) }}
+{{- $clients = append $clients (include "tenants.client" (list $app .) | fromYaml) }}
 {{- end }}{{ end }}
 {{- $profile := dict "providerId" "declarative-user-profile" "subComponents" dict "config" (dict "kc.user.profile.config" (list (.Files.Get "files/user-profile.yaml" | fromYaml | toJson))) }}
 {{- $components := dict "org.keycloak.userprofile.UserProfileProvider" (list $profile) }}

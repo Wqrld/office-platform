@@ -5,7 +5,7 @@
   "additionalProperties": false,
   "properties": {
     "domain": {
-      "description": "Public DNS suffix. Every application is a subdomain of it: docs.<domain>, id.<domain>.",
+      "description": "Public DNS suffix. Every application is a subdomain of it: docs.<domain>, id.<domain>. `hosts` renames them.",
       "type": "string",
       "format": "hostname",
       "minLength": 1
@@ -60,12 +60,21 @@
         "type": "boolean"
       }
     },
+    "hosts": {
+      "description": "Names under `domain` other than the defaults: `calendars: cal` serves Calendars at cal.<domain>. An app not named keeps its `host` in charts/control-plane/apps.yaml. Any app there can be renamed; id, s3, mx and turn are the platform's. A name two apps would share is refused, whether or not both are on. Choose before the first release: a later rename breaks bookmarks, shared links and CalDAV clients (docs/install.md, Names).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 63,
+        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"
+      }
+    },
     "objectStore": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "mode": {
-          "description": "garage: the platform runs its own S3 and publishes s3.<domain> for Drive's browser uploads. external: the organisation's S3 provider; endpoint, region and credentials come from a Secret `object-store` in office-data, applied by hand once like the SMTP relay (docs/install.md). Buckets are named after the apps and must exist before the first release, and Drive's needs CORS for https://drive.<domain>, which the platform cannot set on a store it does not run.",
+          "description": "garage: the platform runs its own S3 and publishes s3.<domain> for Drive's browser uploads. external: the organisation's S3 provider; endpoint, region and credentials come from a Secret `object-store` in office-data, applied by hand once like the SMTP relay (docs/install.md). Buckets are named after the apps and must exist before the first release, and Drive's needs CORS for Drive's address (https://drive.<domain> unless renamed), which the platform cannot set on a store it does not run.",
           "enum": [
             "garage",
             "external"

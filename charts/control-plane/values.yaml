@@ -11,6 +11,7 @@ gateway:
   extraCertificates: []           # TLS Secrets in office-system for hosts routed outside the platform
 size: medium                      # small | medium | large — apps/README.md, Sizing
 apps: {}                          # <app>: true|false; the rest take charts/control-plane/apps.yaml's default
+hosts: {}                         # <app>: its name under the domain, e.g. calendars: cal; the rest keep apps.yaml's
 objectStore:
   mode: garage                    # garage | external (an S3 store of the organisation's)
 # What the platform installs because the cluster lacks it (adr/0112).

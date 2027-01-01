@@ -7,12 +7,14 @@ Builds each cluster case (the control-plane cases in tests/cases/index.yaml) as 
 into `<outdir>/<cluster>/<kustomization>.yaml`, everything read from the rendered control
 plane. Fails on a build error, when overlays/host-port misses a Gateway listener, on a `${VAR}` that survived substitution (Flux leaves an
 unknown one alone, and the app serves `docs.${BASE_DOMIAN}`), and when the app table, the
-directories under apps/ and examples/cluster.yaml disagree, when a release's chart
+directories under apps/ and examples/cluster.yaml disagree, when an app's default name
+is still in the cluster that renames every app (adr/0123), when a release's chart
 source is missing (sources.yaml, apps/*/source.yaml) or not in updatecli, or when monitoring stops being a
 leaf (adr/0119). See `AGENTS.md` (Checks).
 """
 import argparse
 import pathlib
+import re
 import sys
 import tempfile
 
@@ -45,7 +47,7 @@ def app_table_agrees() -> list[str]:
         entry = app.get("switcher")
         if (name in NO_SWITCHER) != (entry is None):
             problems.append(f"{name}: a switcher entry is {'not ' if entry else ''}expected (tests/build.py NO_SWITCHER)")
-        elif entry and (set(entry) != {"name", "logo", "maturity"} or not app.get("hosts")):
+        elif entry and (set(entry) != {"name", "logo", "maturity"} or not app.get("host")):
             problems.append(f"{name}: switcher needs exactly name, logo, maturity, and a host to serve the logo from")
     return problems
 
@@ -116,6 +118,21 @@ def monitoring_is_a_leaf(built: dict[str, dict[str, list[dict]]]) -> list[str]:
     return problems
 
 
+def names_are_chosen(layers: dict[str, list[dict]]) -> list[str]:
+    """adr/0123: cluster-renamed renames every app, so a default name left in it, or written
+    before ${BASE_DOMAIN} in a manifest (the editor that cluster leaves off), is hardcoded."""
+    apps = render.load((render.CHART / "apps.yaml").read_text())
+    names = "|".join(sorted(a["host"] for a in apps.values()))
+    domain = re.escape(render.variables(render.CASES / "cluster-renamed.yaml")["BASE_DOMAIN"])
+    built, source = (re.compile(rf"(?<![\w.-])(?:{names})\.{d}") for d in (domain, r"\$\{BASE_DOMAIN\}"))
+    problems = [f"renamed/{layer}: {o['kind']}/{o['metadata']['name']} says {m}"
+                for layer, objects in layers.items() for o in objects for m in sorted(set(built.findall(render.dump(o))))]
+    for d in ("apps", "platform", "monitoring"):
+        problems += [f"{f.relative_to(render.ROOT)} says {m}" for f in sorted((render.ROOT / d).rglob("*.yaml"))
+                     for m in sorted(set(source.findall(f.read_text())))]
+    return problems
+
+
 def host_ports_match(layers: dict[str, list[dict]]) -> list[str]:
     """adr/0122: under `kind: hostPort`, Envoy holds exactly the Gateway's listeners on the node."""
     def one(kind):
@@ -167,6 +184,11 @@ def main() -> int:
     if problems := monitoring_is_a_leaf(built):
         return render.report(problems, "", "way(s) monitoring reaches into the other layers")
     print("   nothing depends on it, and none changes nothing else")
+
+    print("\n== names")
+    if problems := names_are_chosen(built["renamed"]):
+        return render.report(problems, "", "hardcoded name(s): use ${HOST_<APP>}")
+    print("   every app answers to the name `hosts` gives it, and to no other")
 
     print("\n== host ports")
     if problems := host_ports_match(built["vps"]):

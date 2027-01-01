@@ -11,7 +11,7 @@ spec:
   valuesFrom: [{kind: ConfigMap, name: livekit-sizes, valuesKey: "platform-${SIZE}"}]
   values:
     app: livekit
-    baseDomain: ${BASE_DOMAIN}
+    hostname: ${HOST_LIVEKIT}
 
     routes:
       # Signaling: a call is one WebSocket that lasts the meeting.

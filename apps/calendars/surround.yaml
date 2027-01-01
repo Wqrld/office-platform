@@ -10,7 +10,7 @@ spec:
   valuesFrom: [{kind: ConfigMap, name: calendars-sizes, valuesKey: "platform-${SIZE}"}]
   values:
     app: calendars
-    baseDomain: ${BASE_DOMAIN}
+    hostname: ${HOST_CALENDARS}
 
     routes:
       - backend: {name: calendars-frontend, port: 80}

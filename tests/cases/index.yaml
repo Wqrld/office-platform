@@ -69,6 +69,12 @@ cases:
     description: >-
       Drive with OnlyOffice instead of Collabora: the editor cluster-full cannot also hold.
 
+  - name: cluster-renamed
+    chart: control-plane
+    release: platform
+    namespace: flux-system
+    description: Every app under a name of the organisation's choosing (`hosts`, adr/0123).
+
   - name: cluster-external
     chart: control-plane
     release: platform

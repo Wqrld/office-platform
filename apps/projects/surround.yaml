@@ -11,7 +11,7 @@ spec:
   valuesFrom: [{kind: ConfigMap, name: projects-sizes, valuesKey: "platform-${SIZE}"}]
   values:
     app: projects
-    baseDomain: ${BASE_DOMAIN}
+    hostname: ${HOST_PROJECTS}
 
     routes:
       # The SPA, attachments, avatars and background images.

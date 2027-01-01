@@ -2,7 +2,7 @@
 
 ## What runs
 
-`find.${BASE_DOMAIN}`: cross-app full-text search (Django + OpenSearch, BM25) — the backend
+`${HOST_FIND}`: cross-app full-text search (Django + OpenSearch, BM25) — the backend
 and its `migrate` Job, which also registers Docs. Today it has exactly one consumer, Docs,
 and one index prefix, `find-*`. Docs reaches it over its public URL (`surround.yaml`).
 

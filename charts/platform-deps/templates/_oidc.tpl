@@ -20,7 +20,6 @@ The client secret is emitted as an ESO template placeholder, never as a value.
 {{- $base := required "oidc: baseDomain is required" $root.Values.baseDomain -}}
 {{- $client := $o.client | default $root.Values.app -}}
 {{- $realm := $o.realm | default "office" -}}
-{{- $host := $o.host | default (printf "%s.%s" $root.Values.app $base) -}}
 {{- $external := printf "https://%s/realms/%s/protocol/openid-connect" (printf "%s.%s" ($o.idHost | default "id") $base) $realm -}}
 {{- $internal := printf "%s/realms/%s/protocol/openid-connect" $o.internalUrl $realm -}}
 {{- /* An app that takes only the issuer and discovers the rest (Projects, openid-client).
@@ -43,7 +42,7 @@ OIDC_OP_LOGOUT_ENDPOINT: {{ printf "%s/logout" $external | quote }}
 OIDC_OP_TOKEN_ENDPOINT: {{ printf "%s/token" $internal | quote }}
 OIDC_OP_USER_ENDPOINT: {{ printf "%s/userinfo" $internal | quote }}
 OIDC_OP_JWKS_ENDPOINT: {{ printf "%s/certs" $internal | quote }}
-OIDC_REDIRECT_ALLOWED_HOSTS: {{ printf "https://%s" $host | quote }}
+OIDC_REDIRECT_ALLOWED_HOSTS: {{ printf "https://%s" (required "oidc.host is required" $o.host) | quote }}
 OIDC_REDIRECT_REQUIRE_HTTPS: {{ $o.requireHttps | quote }}
 OIDC_USE_NONCE: {{ $o.useNonce | quote }}
 OIDC_CREATE_USER: {{ $o.createUser | quote }}

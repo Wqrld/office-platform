@@ -71,6 +71,25 @@ Check it offline, no cluster needed:
 helm template platform charts/control-plane --values <(yq '.spec.values' cluster.yaml) >/dev/null
 ```
 
+### Names
+
+Each app is served at its default name under `domain` (`host` in
+`charts/control-plane/apps.yaml`: `docs.`, `calendars.`, `transcripts.` for Dictaphone…).
+`hosts` gives an app another:
+
+```yaml
+hosts: {calendars: cal, messages: mail}   # cal.<domain>, mail.<domain>
+```
+
+Certificate, routes, login, switcher and the links between apps all follow, and
+`./dns.py cluster.yaml` prints the records. `id`, `s3`, `mx` and `turn` are fixed.
+
+- **Choose before the first release.** A later rename works once its DNS record exists, but
+  the old name stops answering: bookmarks, shared links and CalDAV clients break, and links
+  already stored in documents and mail keep the old name. Nothing redirects.
+- **Check that a name is free.** `mail.<domain>` is often an existing mail server; pointing it
+  at the Gateway takes its mail down. Messages' own mail host is `mx.<domain>` either way.
+
 ## 3. Secrets you type
 
 Everything else — database roles, cache passwords, OIDC secrets, the Keycloak admin, Garage
@@ -111,7 +130,7 @@ else about Meet minds. `kubectl -n office-data create secret generic huggingface
 
 **Your own S3** — only with `objectStore.mode: external`: a Secret `object-store` in
 office-data with `endpoint region accessKeyId secretAccessKey`, buckets `docs drive meet`
-made beforehand, and CORS on `drive` allowing `https://drive.<domain>` `GET HEAD PUT`.
+made beforehand, and CORS on `drive` allowing Drive's address (`https://drive.<domain>`) `GET HEAD PUT`.
 
 ## 4. Bootstrap
 
@@ -131,7 +150,7 @@ OpenSearch to take their time.
 ./dns.py cluster.yaml --check
 kubectl -n office-system get certificate office-tls       # Ready=True
 kubectl get externalsecret -A | grep -v SecretSynced     # only the header line
-DOMAIN=<domain> E2E_USER=<user> E2E_PASSWORD=<password> apps/drive/e2e.py
+DOMAIN=<domain> E2E_USER=<user> E2E_PASSWORD=<password> apps/drive/e2e.py   # DRIVE_HOST, COLLABORA_HOST if renamed
 ```
 
 Then users: the realm ships none. `https://id.<domain>`, admin from the

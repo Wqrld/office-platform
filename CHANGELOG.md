@@ -5,6 +5,10 @@ upgrades by changing `ref.tag` in its `cluster.yaml`.
 
 ## Unreleased
 
+- `hosts`: an app can be served under another name, `hosts: {calendars: cal, messages: mail}` (adr/0123, `docs/install.md`, Names). Without it every hostname stays as it was.
+- Platform charts: `platform-app` takes one `hostname` in place of `baseDomain`, `routes[].host` and `staticFiles.host`; `platform-deps` requires `oidc.host`. Only a fork with its own app needs to change anything.
+- Calendars: the home page footer shows our logo, without the French government's logo, links and licence. The old one is cached for up to 24 hours (`apps/calendars/README.md`, Gotchas).
+
 ## 2.12.0 — 2027-01-01
 
 - Docs 6.2.0, Drive 1.4.0, Projects 1.4.0 and Messages 0.10.0, from the forks' new `office` branches. Calendars is the same code, retagged `v0.2.0-office.1`. **Back up PostgreSQL first**: Docs and Projects migrate their databases, and Docs' migration lowercases stored emails and drops duplicate invitations, so going back needs a restore.

@@ -33,7 +33,7 @@ spec:
       quota: {maxSize: 25Gi}
       publicEndpoint: https://s3.${BASE_DOMAIN}
 
-    oidc: {enabled: true}
+    oidc: {enabled: true, host: "${HOST_DICTAPHONE}"}
     smtp: {enabled: true}
 
     generated:

@@ -27,7 +27,7 @@ spec:
   targetRefs:
     - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: office-s3}
   cors:
-    allowOrigins: ["https://drive.${BASE_DOMAIN}"]
+    allowOrigins: ["https://${HOST_DRIVE}"]
     allowMethods: [GET, HEAD, PUT, OPTIONS]
     # Which headers boto3 signs is botocore's decision; naming them breaks on an upgrade.
     allowHeaders: ["*"]

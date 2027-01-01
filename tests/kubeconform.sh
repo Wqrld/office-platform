@@ -5,7 +5,7 @@
 #
 # Two things this does that a bare kubeconform run does not:
 #
-# 1. It resolves ${BASE_DOMAIN} in the goldens first. Chart cases carry the Flux
+# 1. It resolves ${BASE_DOMAIN} and ${HOST_<APP>} in the goldens first. Chart cases carry the Flux
 #    substitution literal on purpose, because that is what the HelmRelease carries — but
 #    `${...}` is not a legal hostname, so validating before substitution reports failures
 #    for the one thing that is definitely correct. A build is already substituted.
@@ -42,7 +42,7 @@ for d in "${DIRS[@]}"; do
   for f in "$d"/*.yaml "$d"/*/*.yaml; do
     [[ -s "$f" ]] || continue          # minimal-deps renders empty on purpose
     i=$((i + 1))                       # a counter in the redirection itself would tick in the child
-    sed "s/\${BASE_DOMAIN}/$BASE_DOMAIN/g" "$f" > "$WORK/$i-$(basename "$f")"
+    sed "s/\${BASE_DOMAIN}/$BASE_DOMAIN/g; s/\${HOST_[A-Z]*}/app.$BASE_DOMAIN/g" "$f" > "$WORK/$i-$(basename "$f")"
   done
 done
 

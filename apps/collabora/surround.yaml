@@ -8,7 +8,7 @@ spec:
   chartRef: {kind: HelmChart, name: platform-app, namespace: flux-system}
   values:
     app: collabora
-    baseDomain: ${BASE_DOMAIN}
+    hostname: ${HOST_COLLABORA}
 
     routes:
       - backend: {name: collabora-online, port: 9980}

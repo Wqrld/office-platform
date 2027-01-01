@@ -2,10 +2,10 @@
 # the media proxy and the static-file server — the two things platform-app runs itself, and
 # so the only rendered Deployments either chart produces.
 #
-# ${BASE_DOMAIN} is left as the literal Flux substitutes at apply time, exactly as the
+# ${HOST_DRIVE} is left as the literal Flux substitutes at apply time, exactly as the
 # HelmRelease has it: the goldens then show whether a template started resolving it early.
 app: drive
-baseDomain: ${BASE_DOMAIN}
+hostname: ${HOST_DRIVE}
 
 routes:
   - backend: {name: drive-frontend, port: 80}

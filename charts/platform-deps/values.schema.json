@@ -138,7 +138,7 @@
         "realm": {"type": "string"},
         "idHost": {"type": "string"},
         "internalUrl": {"type": "string"},
-        "host": {"description": "Redirect host; defaults to <app>.<baseDomain>.", "type": "string"},
+        "host": {"description": "The app's full hostname, where a login returns to. Required unless env is discovery.", "type": "string"},
         "scopes": {"description": "`profile` carries given_name/family_name; without it every user's display name is their email address.", "type": "array", "items": {"type": "string"}, "minItems": 1},
         "clientSecretKey": {"type": "string"},
         "refreshInterval": {"$ref": "#/$defs/duration"},

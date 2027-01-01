@@ -49,7 +49,7 @@ spec:
         - {secretRef: {name: projects-app}}
 
       envVars:
-        BASE_URL: https://projects.${BASE_DOMAIN}
+        BASE_URL: https://${HOST_PROJECTS}
         # Behind the Gateway: otherwise rate limiting, the audit trail and `secure` cookies
         # all see Envoy.
         TRUST_PROXY: "1"
@@ -78,4 +78,4 @@ spec:
         # component appends `lagaufre.js` to; `variant` picks the icon. THEME REPLACES the
         # built-in theme, on purpose: that drops a French-government footer and a feedback
         # menu whose links are all `#`.
-        THEME: '{"gaufre":{"variant":"anct","apiUrl":"https://projects.${BASE_DOMAIN}/custom/services.json","widgetPath":"https://projects.${BASE_DOMAIN}/custom/"}}'
+        THEME: '{"gaufre":{"variant":"anct","apiUrl":"https://${HOST_PROJECTS}/custom/services.json","widgetPath":"https://${HOST_PROJECTS}/custom/"}}'

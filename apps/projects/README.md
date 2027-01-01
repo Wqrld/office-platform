@@ -2,7 +2,7 @@
 
 ## What runs
 
-`projects.${BASE_DOMAIN}` — boards, lists and cards for project management, with live
+`${HOST_PROJECTS}` — boards, lists and cards for project management, with live
 collaboration. La Suite's Projects (`suitenumerique/projects`), a Planka fork: Sails on
 Node, a React SPA served by the same process.
 
@@ -69,7 +69,7 @@ back to `docker.io/lasuite/projects`.
 
 ## Install order / first admin
 
-**The certificate.** `projects.${BASE_DOMAIN}` comes from `charts/control-plane/apps.yaml`;
+**The certificate.** `${HOST_PROJECTS}` comes from `charts/control-plane/apps.yaml`;
 let the certificate reissue before the hostname is used.
 
 Then: reconcile the platform layer, confirm `projects-db`, `valkey-user-projects` and

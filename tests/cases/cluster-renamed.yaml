@@ -1,0 +1,24 @@
+# cluster-full with every app under another name (adr/0123): tests/build.py fails on a default
+# name that survives.
+domain: example.org
+storageClass: longhorn
+gateway:
+  ip: 192.0.2.10
+  acmeEmail: ops@example.org
+  tlsIssuer: letsencrypt-gateway
+size: small
+smtp: {configured: true}
+apps: {messages: true, dictaphone: true}
+hosts:
+  calendars: cal
+  collabora: office-editor
+  dictaphone: dictate
+  docs: write
+  drive: files
+  find: search
+  forms: ask
+  livekit: media
+  meet: call
+  messages: mail
+  onlyoffice: office-editor-2
+  projects: boards
